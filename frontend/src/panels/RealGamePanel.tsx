@@ -27,7 +27,7 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
   if (state.kind === 'loading') return <div className="foot">loading injuries</div>
   if (state.kind === 'error') return <div className="foot"><span className="a">error</span> · could not load injuries</div>
 
-  const { readAt, stale, minimumMinutes, injuries } = state.report
+  const { readAt, stale, minimumMinutes, nbaReportAt, teamsWithoutReport, injuries } = state.report
   if (!readAt) return <div className="foot">injuries are not loaded</div>
   // The report only covers today's games, so another date's game has no entry to show.
   const listed = injuries.filter((i) => i.gameId === game.id)
@@ -37,13 +37,18 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
       {listed.map((i) => (
         <div key={i.playerId} className="kv">
           <span className={statusClass(i.status)}>{i.status.toLowerCase()}</span> {i.name} <span className="m">{i.team} · {minutesText(i)}</span>
-          {i.note && <div className={stale ? 'm' : undefined}>{i.note}</div>}
-          {i.reportedAt && <div className="m">espn, dated {readAtText(i.reportedAt)}</div>}
+          <div className="m">status from {i.source}{i.reason && ` · ${i.reason}`}</div>
+          {/* ESPN's note can lag the official status, so it carries its own date. */}
+          {i.note && <div className="m">espn{i.reportedAt && `, ${readAtText(i.reportedAt)}`}: {i.note}</div>}
         </div>
       ))}
       {!listed.length && <div className="kv m">none listed</div>}
+      {[game.away, game.home].filter((s) => teamsWithoutReport.includes(s.abbreviation)).map((s) => (
+        <div key={s.abbreviation} className="kv m">{s.abbreviation}: no nba report yet</div>
+      ))}
       <div className="foot">
-        {stale && <><span className="a">stale</span> · </>}espn injuries, read {readAtText(readAt)}
+        {stale && <><span className="a">stale</span> · </>}
+        {nbaReportAt && `nba report ${readAtText(nbaReportAt)} · `}espn read {readAtText(readAt)}
       </div>
     </>
   )

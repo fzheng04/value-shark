@@ -33,8 +33,14 @@ public class InjuryService {
     public InjuriesDto today() {
         LocalDate date = LocalDate.ofInstant(clock.instant(), EASTERN);
         Instant readAt = injuries.readAt().orElse(null);
-        boolean stale = readAt != null && Duration.between(readAt, clock.instant()).compareTo(STALE_AFTER) > 0;
+        InjuryRepository.OfficialRead official = injuries.officialRead(date).orElse(null);
+        boolean stale = isOld(readAt) || (official != null && isOld(official.readAt()));
         return new InjuriesDto(readAt, stale, injuries.scheduleRead(date), MINIMUM_MINUTES,
+                official == null ? null : official.reportAt(), injuries.teamsWithoutReport(date),
                 injuries.findPlaying(date, MINIMUM_MINUTES));
+    }
+
+    private boolean isOld(Instant readAt) {
+        return readAt != null && Duration.between(readAt, clock.instant()).compareTo(STALE_AFTER) > 0;
     }
 }

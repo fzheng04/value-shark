@@ -62,7 +62,7 @@ class InjuryApiTest {
     void seed() {
         when(clock.instant()).thenReturn(Instant.parse("2026-12-25T18:00:00Z"));
         when(clock.getZone()).thenReturn(ZoneOffset.UTC);
-        jdbc.sql("truncate injury, injury_read, player, game, team, schedule_read restart identity cascade").update();
+        jdbc.sql("truncate official_status, official_report, injury, injury_read, player, game, team, schedule_read restart identity cascade").update();
         jdbc.sql("""
                 insert into team (espn_id, abbreviation, name)
                 values (13, 'LAL', 'Los Angeles Lakers'), (20, 'PHI', 'Philadelphia 76ers'),
@@ -105,6 +105,39 @@ class InjuryApiTest {
     void goesStaleAfterThreeHours() throws Exception {
         when(clock.instant()).thenReturn(Instant.parse("2026-12-25T20:00:01Z"));
         mvc.perform(get("/api/injuries")).andExpect(jsonPath("$.stale").value(true));
+    }
+
+    @Test
+    void theOfficialStatusReplacesEspns() throws Exception {
+        // The 76ers have reported and the Lakers have not
+        jdbc.sql("""
+                insert into official_report values
+                    (20, '2026-12-25', true, 0, '2026-12-25T17:00Z', '2026-12-25T17:30Z'),
+                    (13, '2026-12-25', false, 0, '2026-12-25T17:00Z', '2026-12-25T17:30Z')
+                """).update();
+        jdbc.sql("""
+                insert into official_status values
+                    (5, '2026-12-25', 20, 'Probable', 'Injury/Illness - Back', 24.0, 10, 2026)
+                """).update();
+        mvc.perform(get("/api/injuries"))
+                .andExpect(jsonPath("$.nbaReportAt").value("2026-12-25T17:00:00Z"))
+                .andExpect(jsonPath("$.teamsWithoutReport.length()").value(1))
+                .andExpect(jsonPath("$.teamsWithoutReport[0]").value("LAL"))
+                .andExpect(jsonPath("$.injuries.length()").value(2))
+                .andExpect(jsonPath("$.injuries[0].name").value("Starter"))
+                .andExpect(jsonPath("$.injuries[0].source").value("espn"))
+                .andExpect(jsonPath("$.injuries[1].name").value("Cutoff"))
+                .andExpect(jsonPath("$.injuries[1].status").value("Probable"))
+                .andExpect(jsonPath("$.injuries[1].source").value("nba"));
+    }
+
+    @Test
+    void keepsEspnEntriesWhenANameDidNotMatch() throws Exception {
+        jdbc.sql("""
+                insert into official_report values
+                    (20, '2026-12-25', true, 1, '2026-12-25T17:00Z', '2026-12-25T17:30Z')
+                """).update();
+        mvc.perform(get("/api/injuries")).andExpect(jsonPath("$.injuries.length()").value(3));
     }
 
     @Test

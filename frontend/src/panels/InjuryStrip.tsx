@@ -26,7 +26,7 @@ function Ticker({ injuries, stale }: { injuries: RealInjury[]; stale: boolean })
         >
           <span className={statusClass(i.status)}>{i.status.toLowerCase()}</span>
           <span className={stale ? 'm' : undefined}>{i.name}</span>
-          <span className="m">{i.team}{i.bodyPart && ` · ${i.bodyPart.toLowerCase()}`}</span>
+          <span className="m">{i.team}{i.bodyPart && ` · ${i.bodyPart.toLowerCase()}`}{i.source === 'espn' && ' · espn'}</span>
         </button>
       ))}
       {!injuries.length && <span className="note m">none listed</span>}
@@ -52,7 +52,7 @@ function Injuries({ state }: { state: InjuryState }) {
   if (state.kind === 'loading') return <span className="note m">loading injuries</span>
   if (state.kind === 'error') return <span className="note"><span className="a">error</span> · could not load injuries</span>
 
-  const { readAt, stale, scheduleLoaded, minimumMinutes, injuries } = state.report
+  const { readAt, stale, scheduleLoaded, minimumMinutes, nbaReportAt, teamsWithoutReport, injuries } = state.report
   if (!readAt) return <span className="note m">injuries are not loaded</span>
   if (!scheduleLoaded) return <span className="note m">today's schedule is not loaded</span>
   return (
@@ -60,7 +60,10 @@ function Injuries({ state }: { state: InjuryState }) {
       <Ticker injuries={injuries} stale={stale} />
       <span className="note m">
         {stale && <><span className="a">stale</span> · </>}
-        {minimumMinutes}+ min a game · espn, read {readAtText(readAt)}
+        {minimumMinutes}+ min a game ·{' '}
+        <span title={[`espn read ${readAtText(readAt)}`, teamsWithoutReport.length ? `no nba report: ${teamsWithoutReport.join(', ')}` : ''].filter(Boolean).join('. ')}>
+          {nbaReportAt ? `nba report ${readAtText(nbaReportAt)}` : `no nba report · espn, read ${readAtText(readAt)}`}
+        </span>
       </span>
     </>
   )

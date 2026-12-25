@@ -113,8 +113,12 @@ export interface RealInjury {
   name: string
   team: string
   gameId: number
-  /** The source's own word, such as "Out" or "Day-To-Day". */
+  /** The source's own word, such as "Out" or "Probable". */
   status: string
+  /** Whose status it is. */
+  source: 'nba' | 'espn'
+  /** The official report's reason. */
+  reason: string | null
   bodyPart: string | null
   note: string | null
   reportedAt: string | null
@@ -131,5 +135,9 @@ export interface RealInjuries {
   /** false when we do not know who plays today. */
   scheduleLoaded: boolean
   minimumMinutes: number
+  /** The time on the official NBA report, or null when none is stored for today. */
+  nbaReportAt: string | null
+  /** Teams playing today with no official report, so their statuses are ESPN's. */
+  teamsWithoutReport: string[]
   injuries: RealInjury[]
 }

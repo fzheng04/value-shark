@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advance, PIXELS_PER_SECOND } from './useTicker'
+import { advance, PIXELS_PER_SECOND } from '../src/useTicker'
 
 describe('ticker movement', () => {
   it('moves at its set speed', () => {

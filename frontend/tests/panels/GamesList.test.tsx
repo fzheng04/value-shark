@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { SlateState } from '../api/games'
-import type { RealGame, RealSlate } from '../api/types'
-import { readAtText, tipOf } from '../gameTime'
-import { SelectionContext } from '../selection'
-import { GamesList } from './GamesList'
+import type { SlateState } from '../../src/api/games'
+import type { RealGame, RealSlate } from '../../src/api/types'
+import { readAtText, tipOf } from '../../src/gameTime'
+import { SelectionContext } from '../../src/selection'
+import { GamesList } from '../../src/panels/GamesList'
 
 // From ingest/tests/fixtures/scoreboard_20261225.json
 const game: RealGame = {

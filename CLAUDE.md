@@ -4,7 +4,7 @@ A Bloomberg-terminal-inspired research platform for sports betting, basketball (
 
 It is for research only. It does not take or place bets.
 
-**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). The strip lists injured players on teams playing today, out first and then by minutes, who average 24 or more minutes (regular season; last season's average until a player has played this one). The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
+**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come from the official NBA injury report, with ESPN's (labelled) for a team with no report yet; notes and body parts are ESPN's. The strip lists injured players on teams playing today, out first, then doubtful, questionable and probable, by minutes within each, who average 24 or more minutes (regular season; last season's average until a player has played this one). The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
 
 Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it differs from this file on technology (it still says SQLite), this file wins.
 
@@ -194,5 +194,6 @@ Finish each step before starting the next. Alerts, daily brief, screener, projec
 
 - Give simple, honest answers. Label guesses as guesses.
 - If a request would break a rule in this file, do not just reject it. Say which rule it breaks and why that matters, then ask me whether to go ahead.
-- Make small changes, each with tests. Run the affected tests before calling work done.
+- Make small changes. Run the affected tests before calling work done.
+- **Ask before adding tests.** When a feature makes sense to cover with a unit, integration or end-to-end test, say which tests you would add and what each would check, and wait for me to approve or decline. Do not write new tests without approval. Keeping existing tests correct and passing needs no approval.
 - If a choice adds a tool, a cost or a new data source, ask first.
