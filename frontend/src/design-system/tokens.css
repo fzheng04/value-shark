@@ -1,7 +1,7 @@
 /*
  * Value Shark design tokens, v0.2. Rules: docs/design-system/README.md
- * Prefixed --vs- so they do not clash with the Vite starter styles.
- * Not imported by the app yet. IBM Plex Mono is bundled in src/main.tsx.
+ * Prefixed --vs- to mark them as Value Shark tokens.
+ * Imported by src/index.css. IBM Plex Mono is bundled in src/main.tsx.
  */
 :root {
   /* colour */
