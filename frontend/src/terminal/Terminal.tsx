@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { SAMPLE_QUESTION } from '../mock/data'
 import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
+import { ResizeBar } from './ResizeBar'
 
+const DEFAULT_HEIGHT = 250
 const SUGGESTIONS = ['SOLANO', 'HBR INJ', 'MARLOW LOG', 'HBR NEWS', `? ${SAMPLE_QUESTION}`]
 
 export function Terminal() {
@@ -11,6 +13,12 @@ export function Terminal() {
   const [open, setOpen] = useState(false)
   const [command, setCommand] = useState('')
   const [log, setLog] = useState<Entry[]>([])
+  const [height, setHeight] = useState(DEFAULT_HEIGHT)
+  // Commands already run, for the up and down arrows. CLEAR does not empty it.
+  const [history, setHistory] = useState<string[]>([])
+  // Which history item is in the input; null while typing a new command.
+  const [recalled, setRecalled] = useState<number | null>(null)
+  const draft = useRef('')
   const output = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const handle = useRef<HTMLButtonElement>(null)
@@ -43,26 +51,54 @@ export function Terminal() {
 
   const submit = (text: string) => {
     if (!text.trim()) return
+    setHistory((past) => [...past, text.trim()])
+    setRecalled(null)
+    setCommand('')
+    input.current?.focus({ preventScroll: true })
+    if (text.trim().toUpperCase() === 'CLEAR') {
+      setLog([])
+      return
+    }
     const result = run(text)
     setLog((entries) => [...entries, result.entry])
-    setCommand('')
     if (result.selection) select(result.selection)
-    input.current?.focus({ preventScroll: true })
+  }
+
+  const onInputKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      submit(command)
+      return
+    }
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+    e.preventDefault()
+    if (e.key === 'ArrowUp') {
+      if (!history.length) return
+      if (recalled === null) draft.current = command
+      const next = recalled === null ? history.length - 1 : Math.max(0, recalled - 1)
+      setRecalled(next)
+      setCommand(history[next])
+    } else if (recalled !== null) {
+      // Past the newest command, bring back what was being typed.
+      const next = recalled + 1 < history.length ? recalled + 1 : null
+      setRecalled(next)
+      setCommand(next === null ? draft.current : history[next])
+    }
   }
 
   const matches = search(command)
 
   return (
     <section className="term" aria-label="terminal">
+      {open && <ResizeBar height={height} onResize={setHeight} />}
       <button ref={handle} type="button" className="handle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="s" aria-hidden="true">$</span>
         <span className="name">terminal</span>
-        <span className="m hint">search a player or team, or ask a question</span>
+        <span className="m hint">search an event, a player or a team, or ask a question</span>
         <span className="m verb"><span className="key">/</span> {open ? 'closes' : 'opens'}</span>
       </button>
       {open && (
         <div>
-          <div className="out" ref={output} aria-live="polite">
+          <div className="out" ref={output} style={{ height }} aria-live="polite">
             {log.map((entry, i) => (
               <div key={i} className="entry">
                 <div><span className="s">$</span> {entry.command}</div>
@@ -94,12 +130,12 @@ export function Terminal() {
               ref={input}
               type="text"
               aria-label="terminal command"
-              placeholder="player, team, MARLOW LOG, HBR INJ, or a question"
+              placeholder="event, game, player, team, or a question"
               value={command}
-              onChange={(e) => setCommand(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') submit(command) }}
+              onChange={(e) => { setCommand(e.target.value); setRecalled(null) }}
+              onKeyDown={onInputKey}
             />
-            <span className="m hint">enter runs · esc closes</span>
+            <span className="m hint">enter runs · ↑ ↓ history · esc closes</span>
           </div>
         </div>
       )}

@@ -64,6 +64,10 @@ export function run(raw: string): Result {
       },
     }
   }
+  if (first === 'HELP' && !verb) {
+    // The command list is still to be written.
+    return { entry: say({ text: 'no command list yet.', tone: 'm' }) }
+  }
   if (team && verb === 'INJ' && !extra) {
     const listed = INJURIES.filter((i) => i.team === team).map((i): Line => ({
       text: i.player.padEnd(10) + i.status.padEnd(14) + i.reason,

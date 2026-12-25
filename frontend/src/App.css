@@ -518,7 +518,7 @@ body {
 }
 
 .vs .out {
-  height: 250px;
+  max-height: calc(100vh - 160px);
   overflow-y: auto;
   padding: 14px 16px;
   border-top: 1px solid var(--vs-rings);
@@ -785,4 +785,20 @@ body {
 
 .vs .gl span {
   display: block;
+}
+
+/* Drag strip along the top edge of the open terminal */
+.vs .resize {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  height: 9px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.vs .resize:hover,
+.vs .resize:active {
+  background: linear-gradient(transparent 3px, var(--vs-signal) 3px 6px, transparent 6px);
 }
