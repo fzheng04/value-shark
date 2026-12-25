@@ -1,9 +1,5 @@
 # Value Shark
 
-React and TypeScript starter powered by Vite.
+A research platform for NBA betting. It does not take or place bets.
 
-Run `npm ci` to install dependencies, then `npm run dev` to start the development server. Edit `src/App.tsx` to change the page.
-
-- `npm run lint` checks the source code.
-- `npm run build` type-checks and builds the app into `dist/`.
-- `npm run preview` serves the production build locally.
+Only the file structure and the starter React app exist so far. See `CLAUDE.md` for the plan.

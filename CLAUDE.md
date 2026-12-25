@@ -1,0 +1,165 @@
+# Value Shark
+
+A Bloomberg-terminal-inspired research platform for sports betting, basketball (NBA) first. A "ticker" is a player or a team. Selecting one updates every panel: odds by sportsbook, line movement, game log and splits, news and injuries. A chatbot answers questions such as "What does Brunson average at home when KAT is out?"
+
+It is for research only. It does not take or place bets.
+
+**Status: the file structure, the starter React app, a backend that starts but has no endpoints, and Compose services for PostgreSQL and Redis (not yet run).** The ingest job is an empty placeholder. The layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
+
+Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it differs from this file on technology (it still says SQLite), this file wins.
+
+## Hard rules
+
+1. **No paid APIs, tools or services.** Ask before adding anything that needs a card or could start charging.
+2. **The chatbot never calculates or recalls a number.** The model only turns a question into a structured query. Our code runs it and formats the answer.
+3. **Never invent data.** If a source is missing or stale, show that. No placeholder odds or stats outside tests.
+4. **Secrets stay in `.env`,** which is gitignored. Never log, print or commit an API key. The browser never sees one.
+5. **Private use only for now.** ESPN and NBA data are not cleared for a published betting product. Publishing needs a data licensing check first.
+
+## Stack
+
+| Layer | Choice | Status |
+|---|---|---|
+| Frontend | React 19, TypeScript (strict) | Decided |
+| Backend | Java 25, Spring Boot 4.2, layered and object-oriented | Decided (Java 25, Boot 4.2 approved) |
+| Database | PostgreSQL 18 | Decided |
+| Cache | Redis 8 | Decided |
+| Packaging | Docker, Docker Compose | Decided |
+| Hosting | AWS EC2, after it works locally | Decided, see Deployment |
+| Stats, injuries | `sportsdataverse` 0.2.0 (Python) | Decided, tested |
+| Odds | PropLine free plan | Decided, **not tested** |
+| Chatbot model | Ollama, starting with `qwen3:8b` (`qwen3:4b` on a weak PC) | Decided, hardware unknown |
+| Stats ingestion | Small Python job writing to PostgreSQL | Proposed |
+| Build tools | Vite, Maven wrapper | Decided |
+| Chatbot client | Spring AI 2.1 Ollama starter | Proposed |
+| Schema migrations | Flyway | Proposed |
+| Server data in UI | TanStack Query | Proposed |
+| Charts | TradingView Lightweight Charts | Proposed |
+| Live updates | Server-Sent Events | Proposed |
+| Tests | JUnit, Testcontainers, Vitest, pytest | Proposed |
+| Load tests | k6 | Proposed |
+| CI | GitHub Actions | Decided |
+
+"Proposed" means the owner has not approved it. Confirm before the first use, then update the table.
+
+## Layout
+
+```
+frontend/            React app
+backend/             Spring Boot app, owns the database schema
+ingest/              Python job: sportsdataverse to PostgreSQL
+scripts/             One-off source checks (copy in from the project files)
+docker-compose.yml   PostgreSQL, Redis, backend, frontend, ingest
+.env.example         Variable names only, no values
+```
+
+## Data flow
+
+```
+sportsdataverse -> ingest (Python) ---> PostgreSQL <-> backend (Java) <-> Redis
+PropLine --------> backend scheduler -> PostgreSQL        |
+Ollama (local) <------------------------------------------+--> frontend
+```
+
+- `sportsdataverse` as we tested it is a Python package, which is why ingestion is separate from the Java backend.
+- The frontend calls only our backend, never an outside API.
+- Page requests read from Redis or PostgreSQL. Only the ingest job and the scheduler call stats and odds sources.
+- Ollama runs on the owner's PC outside Docker. Containers reach it at `host.docker.internal:11434`, set by `OLLAMA_BASE_URL`.
+
+## Backend
+
+Package by feature (`player`, `team`, `odds`, `injury`, `news`, `chat`), with the same layers in each:
+
+- **Controller:** HTTP and validation only. Returns DTOs, never entities.
+- **Service:** business rules and transactions. No SQL or HTTP details.
+- **Repository:** database access only.
+- **Client:** one interface per outside source, such as `OddsProvider` with a `PropLineOddsProvider`. Swapping a source must not touch services.
+
+Use constructor injection, records for DTOs, and `BigDecimal` for lines and prices. Every schema change is a new migration. Never edit one that has been applied.
+
+## Frontend
+
+- Panels read the selected ticker from one shared place and update together.
+- Keep API types in one module that matches the backend DTOs. No `any`.
+- Every odds value shows its sportsbook and age. Every panel has loading, empty, stale and error states.
+- Design for a dense desktop screen and keyboard use first. The command bar takes a ticker plus an optional function, such as `BRUNSON`, `NYK INJ` or `BRUNSON PTS LINE`.
+
+## Domain rules that are easy to get wrong
+
+- **Season numbers:** sportsdataverse names a season by its end year. `2027` is 2026-27.
+- **Teammate out:** a player who misses a game has no box score row. Count a teammate as out only if they were on that team on that date and have no row or zero minutes. A missing row alone could mean a trade.
+- **Splits:** always return the number of games, the comparison without the filter, and the game list. Warn when there are fewer than 10 games.
+- **Time:** store timestamps in UTC. An NBA game's date is its US Eastern date.
+- **Player identity:** each source names players differently. Map them to our own player ID in one table, and never join on names in a query. Log names that fail to match.
+- **Odds history:** append only. Save a row when a line or price changes, with book, player, market, side, line, price and time observed. PropLine's free plan has no line history, so a missed period cannot be recovered.
+- **ESPN props:** `espn_nba_game_propbets` fails. Follow `prop_bets_$ref` from `espn_nba_game_odds` instead. It returns DraftKings only and does not label over and under. This is the fallback if PropLine falls short.
+
+## PropLine budget
+
+The free plan allows 1,000 requests a day. Player props are requested per game (`/events/{id}/odds`), so the cost is games × polls. Ten games every 5 minutes all day would be 2,880 requests, which is too many.
+
+- Cap use at 900 a day, counted in Redis, and stop cleanly at the cap.
+- Poll only in the hours before tip-off. Ten games every 6 minutes for 8 hours is 800 requests.
+- Request several markets in one call if testing shows that works.
+- Streaming is a paid feature, so "live" here means polled every few minutes. Say so in the UI.
+
+## Chatbot
+
+1. Ollama turns the question into JSON, for example:
+   ```json
+   { "player": "Jalen Brunson", "stat": "points", "venue": "home",
+     "teammate_out": ["Karl-Anthony Towns"], "season": "current" }
+   ```
+2. The backend validates it against a fixed schema and resolves names to IDs. If a name is unclear, it asks.
+3. A service runs a parameterized query. The model never writes SQL.
+4. The answer shows the figure, sample size, comparison, games and the filters it assumed.
+
+Keep the model behind one interface. Maintain a set of about 100 real questions with hand-checked answers, and rerun it after any chatbot change. The target is 98% correct.
+
+## Targets
+
+These are goals, **not results**. Do not state one as achieved, here or in a README, until a repeatable test in the repo shows it. Record the date, hardware, data size and load with each result.
+
+| Target | How to measure |
+|---|---|
+| 5+ sportsbooks | Distinct books with NBA player points in one day's stored odds |
+| Queries under 50 ms with concurrent load | 95th percentile database query time during a load test on at least one full season, with Redis off so the cache does not hide slow queries |
+| About 70% fewer outside API calls | Outside calls with Redis on, compared with the same replayed traffic with Redis off |
+
+Run `EXPLAIN (ANALYZE, BUFFERS)` before and after adding an index, and keep only indexes that help.
+
+## Commands (planned)
+
+```
+cp .env.example .env                       # once, then fill in the values
+docker compose up -d postgres redis        # start the database and cache
+cd backend && ./mvnw spring-boot:run       # run the API
+cd backend && ./mvnw verify                # backend tests
+cd frontend && npm run dev                 # run the UI
+cd frontend && npm test && npm run build   # frontend tests, type check and build
+cd ingest && python -m ingest              # load stats and injuries
+cd ingest && pytest                        # ingest tests
+```
+
+Tests must not call live APIs. Save real responses as fixtures and remove any keys.
+
+## Deployment
+
+Run everything locally with Docker Compose first. EC2 comes after the MVP works. AWS's free plan for new accounts ends after 6 months or when its credits run out, so EC2 is not free forever. Before creating anything there, get the owner's approval and set a billing alert. A small free instance is unlikely to run the Ollama model, so expect the chatbot to stay on the owner's PC.
+
+## Build order
+
+1. Test PropLine with `scripts/check_books.py`: which books and markets does the free plan really return?
+2. Compose file, schema, stats ingestion and the odds collector. Start the collector early, because history cannot be bought back.
+3. One player page: game log, home/away and teammate-out splits, today's line.
+4. Chatbot on top of those same split queries.
+5. Team pages, news, line movement chart and watchlist.
+6. Load tests, then EC2.
+
+Finish each step before starting the next. Alerts, daily brief, screener, projections, mobile and other sports come later.
+
+## Working style
+
+- Give simple, honest answers. Label guesses as guesses.
+- Make small changes, each with tests. Run the affected tests before calling work done.
+- If a choice adds a tool, a cost or a new data source, ask first.
