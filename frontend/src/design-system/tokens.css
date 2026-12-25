@@ -1,0 +1,58 @@
+/*
+ * Value Shark design tokens, v0.2. Rules: docs/design-system/README.md
+ * Prefixed --vs- so they do not clash with the Vite starter styles.
+ * Not imported by the app yet. IBM Plex Mono is bundled in src/main.tsx.
+ */
+:root {
+  /* colour */
+  --vs-ground: #0a0f12; /* page, tiles */
+  --vs-ink: #e6eef0; /* text, wordmark */
+  --vs-signal: #5cd6e6; /* fin, actions, focus, the key figure */
+  --vs-rings: #1f3138; /* borders, rules */
+  --vs-muted: #86979c; /* labels, captions */
+  --vs-alert: #ff5a4d; /* out, stale, errors */
+
+  /* type */
+  --vs-font: 'IBM Plex Mono', ui-monospace, monospace;
+  --vs-weight-regular: 400;
+  --vs-weight-medium: 500;
+  --vs-weight-semibold: 600;
+
+  --vs-size-display: 80px;
+  --vs-size-h1: 44px;
+  --vs-size-h2: 28px;
+  --vs-size-body: 16px;
+  --vs-size-command: 15px;
+  --vs-size-table: 14px; /* roomy tables, buttons, chat */
+  --vs-size-data: 13px; /* panels, dense tables, small text */
+  --vs-size-label: 12px; /* nothing is smaller */
+
+  --vs-tracking-display: -0.04em;
+  --vs-tracking-h1: -0.02em;
+  --vs-tracking-button: 0.06em;
+  --vs-tracking-panel: 0.06em; /* panel and dense table headers */
+  --vs-tracking-label: 0.1em;
+  --vs-tracking-small: 0.12em;
+  --vs-tracking-eyebrow: 0.24em;
+
+  --vs-leading-body: 1.6;
+  --vs-leading-terminal: 1.7;
+
+  /* spacing */
+  --vs-space-1: 4px;
+  --vs-space-2: 8px;
+  --vs-space-3: 12px;
+  --vs-space-4: 16px;
+  --vs-space-5: 24px;
+  --vs-space-6: 32px;
+  --vs-space-7: 48px;
+  --vs-space-8: 96px;
+
+  /* layout */
+  --vs-panel-gap: var(--vs-space-2);
+  --vs-panel-padding: var(--vs-space-3);
+
+  /* shape: square corners, hairline borders, no shadows */
+  --vs-radius: 0;
+  --vs-border: 1px solid var(--vs-rings);
+}

@@ -4,7 +4,7 @@ A Bloomberg-terminal-inspired research platform for sports betting, basketball (
 
 It is for research only. It does not take or place bets.
 
-**Status: the file structure, the starter React app, a backend that starts but has no endpoints, and Compose services for PostgreSQL and Redis (not yet run).** The ingest job is an empty placeholder. The layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
+**Status: nothing is built yet.** The layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
 
 Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it differs from this file on technology (it still says SQLite), this file wins.
 
@@ -21,16 +21,16 @@ Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it diffe
 | Layer | Choice | Status |
 |---|---|---|
 | Frontend | React 19, TypeScript (strict) | Decided |
-| Backend | Java 25, Spring Boot 4.2, layered and object-oriented | Decided (Java 25, Boot 4.2 approved) |
-| Database | PostgreSQL 18 | Decided |
-| Cache | Redis 8 | Decided |
+| Backend | Java 25, Spring Boot 4.2, layered and object-oriented | Decided (versions proposed) |
+| Database | PostgreSQL 18 | Decided (version proposed) |
+| Cache | Redis 8 | Decided (version proposed) |
 | Packaging | Docker, Docker Compose | Decided |
 | Hosting | AWS EC2, after it works locally | Decided, see Deployment |
 | Stats, injuries | `sportsdataverse` 0.2.0 (Python) | Decided, tested |
 | Odds | PropLine free plan | Decided, **not tested** |
 | Chatbot model | Ollama, starting with `qwen3:8b` (`qwen3:4b` on a weak PC) | Decided, hardware unknown |
 | Stats ingestion | Small Python job writing to PostgreSQL | Proposed |
-| Build tools | Vite, Maven wrapper | Decided |
+| Build tools | Vite, Maven wrapper | Proposed |
 | Chatbot client | Spring AI 2.1 Ollama starter | Proposed |
 | Schema migrations | Flyway | Proposed |
 | Server data in UI | TanStack Query | Proposed |
@@ -49,8 +49,6 @@ frontend/            React app
 backend/             Spring Boot app, owns the database schema
 ingest/              Python job: sportsdataverse to PostgreSQL
 scripts/             One-off source checks (copy in from the project files)
-test/                Cross-project tests: unit/, integration/, e2e/ (empty)
-.github/workflows/   CI: backend build, frontend lint and build (no tests yet)
 docker-compose.yml   PostgreSQL, Redis, backend, frontend, ingest
 .env.example         Variable names only, no values
 ```
@@ -85,6 +83,33 @@ Use constructor injection, records for DTOs, and `BigDecimal` for lines and pric
 - Keep API types in one module that matches the backend DTOs. No `any`.
 - Every odds value shows its sportsbook and age. Every panel has loading, empty, stale and error states.
 - Design for a dense desktop screen and keyboard use first. The command bar takes a ticker plus an optional function, such as `BRUNSON`, `NYK INJ` or `BRUNSON PTS LINE`.
+
+## Design system
+
+Source of truth: the page "Value Shark Design System" in https://claude.ai/artifact/5gcJwR2gZuhucxuGbdr5Tz. Read it before building or restyling UI. Its players, books and figures are invented; never copy them into the app.
+
+Define these once as CSS variables and use no other colours:
+
+| Token | Value | Use |
+|---|---|---|
+| `--ground` | `#0a0f12` | Page and panels. Dark only |
+| `--ink` | `#e6eef0` | Text, chart lines |
+| `--signal` | `#5cd6e6` | Main action, focus, selected book, best price, the key figure. Use sparingly |
+| `--rings` | `#1f3138` | 1px borders, gridlines, hovered or selected row fill |
+| `--muted` | `#86979c` | Labels, captions, units. Not on a `--rings` fill, where it is too faint |
+| `--alert` | `#ff5a4d` | Out, stale, error. Always with the word |
+
+- **Type:** IBM Plex Mono only, weights 400, 500 and 600. Data is 13px with `tabular-nums`. Nothing under 12px.
+- **Shape:** square corners, hairline borders, no shadows. 8px between panels, 12px inside them.
+- **Direction:** ▲ and ▼ only say which way a line moved, and stay in ink. Never colour a move green or red as good or bad.
+- **Odds value:** line, over, under, sportsbook, age. Mark "best" only among fresh prices at the same line.
+- **Stale:** muted figures plus "stale" and the last read time. Proposed threshold: two missed polls.
+- **Tables:** numbers right, words left, no stripes. Every average sits beside its number of games.
+- **Line movement:** one row per sportsbook on a shared scale, drawn as steps. Break the line where nothing was recorded and end it at the last read. Provide a table view and a keyboard way to read values.
+- **Chatbot answer, in order:** figure, games counted, comparison, filters as tags, game list.
+- **Commands:** ticker, then what to show: `INJ`, `PTS LINE`, `LOG`, `SPLIT`, `NEWS`. `?` asks the chatbot. `/` focuses the bar. `LOG`, `SPLIT`, `NEWS`, `?` and `/` are proposed.
+- **Voice:** lowercase, short, exact. Names keep their capitals; tickers and commands are uppercase. Report, never tip: no "lock", "pick" or "sure thing". Never write "live" for polled odds.
+- **Motion:** only the cursor blinks, and it stops under `prefers-reduced-motion`.
 
 ## Domain rules that are easy to get wrong
 
@@ -133,7 +158,6 @@ Run `EXPLAIN (ANALYZE, BUFFERS)` before and after adding an index, and keep only
 ## Commands (planned)
 
 ```
-cp .env.example .env                       # once, then fill in the values
 docker compose up -d postgres redis        # start the database and cache
 cd backend && ./mvnw spring-boot:run       # run the API
 cd backend && ./mvnw verify                # backend tests
