@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useTodaysGames } from './api/games'
+import { useTodaysInjuries } from './api/injuries'
 import { Header } from './components/Header'
 import { GAMES, NEWS, PLAYERS } from './mock/data'
 import { ArticlePanel } from './panels/ArticlePanel'
@@ -7,6 +9,7 @@ import { GamesList } from './panels/GamesList'
 import { InjuryStrip } from './panels/InjuryStrip'
 import { NewsPanel } from './panels/NewsPanel'
 import { PlayerPanel } from './panels/PlayerPanel'
+import { RealGamePanel } from './panels/RealGamePanel'
 import { TopPlayers } from './panels/TopPlayers'
 import { SelectionContext, type Selection } from './selection'
 import { Terminal } from './terminal/Terminal'
@@ -23,6 +26,10 @@ function App() {
   }, [])
   const shared = useMemo(() => ({ selection, select }), [selection, select])
 
+  const today = useTodaysGames()
+  const injuries = useTodaysInjuries()
+  const realGame = selection?.kind === 'realGame' && today.kind === 'ready'
+    ? today.slate.games.find((g) => g.id === selection.id) : undefined
   const story = selection?.kind === 'story' ? NEWS.find((s) => s.id === selection.id) : undefined
   const game = selection?.kind === 'game' ? GAMES.find((g) => g.id === selection.id) : undefined
   const player = selection?.kind === 'player' ? PLAYERS.find((p) => p.ticker === selection.id) : undefined
@@ -32,16 +39,17 @@ function App() {
       <div className="vs">
         <Header />
         <main className="stack page">
-          <InjuryStrip />
+          <InjuryStrip state={injuries} />
           <div className="cols">
             <div className="stack">
               {story ? <ArticlePanel story={story} />
+                : realGame ? <RealGamePanel game={realGame} injuries={injuries} />
                 : game ? <GamePanel game={game} />
                 : player ? <PlayerPanel player={player} />
                 : <NewsPanel showAll={showAllNews} onToggle={() => setShowAllNews(!showAllNews)} />}
             </div>
             <aside className="stack">
-              <GamesList />
+              <GamesList state={today} />
               <TopPlayers />
             </aside>
           </div>

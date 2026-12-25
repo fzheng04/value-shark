@@ -4,7 +4,7 @@ Imported on 2026-12-25 from the Claude design "Shark Logo Design":
 https://claude.ai/code/artifact/25ec5260-9532-4ee0-9409-e4aba03cc695
 
 Values are in `frontend/src/design-system/tokens.css`. Original pages are in `source/`;
-open `source/design-system.html` for layouts and exact markup. No components are built yet.
+open `source/design-system.html` for layouts and exact markup. The main page in `frontend/src/` uses these tokens.
 
 **Every player, team, book and figure in the source is invented.** Never copy them into
 the app. Test fixtures come from saved real responses.

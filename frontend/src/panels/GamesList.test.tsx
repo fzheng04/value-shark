@@ -1,0 +1,58 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import type { SlateState } from '../api/games'
+import type { RealGame, RealSlate } from '../api/types'
+import { readAtText, tipOf } from '../gameTime'
+import { SelectionContext } from '../selection'
+import { GamesList } from './GamesList'
+
+// From ingest/tests/fixtures/scoreboard_20261225.json
+const game: RealGame = {
+  id: 1,
+  startTime: '2026-12-25T17:00:00Z',
+  timeConfirmed: true,
+  status: 'STATUS_SCHEDULED',
+  away: { abbreviation: 'SA', name: 'San Antonio Spurs', record: '26-6' },
+  home: { abbreviation: 'NY', name: 'New York Knicks', record: null },
+}
+
+const slate: RealSlate = { date: '2026-12-25', readAt: '2026-12-25T15:00:00Z', stale: false, games: [game] }
+
+const render = (state: SlateState) =>
+  renderToStaticMarkup(
+    <SelectionContext value={{ selection: null, select: () => {} }}>
+      <GamesList state={state} />
+    </SelectionContext>,
+  )
+
+const ready = (changes: Partial<RealSlate>) => render({ kind: 'ready', slate: { ...slate, ...changes } })
+
+describe('games list', () => {
+  it('shows abbreviations, records, logos, eastern tip and read time', () => {
+    const html = ready({})
+    for (const text of ['SA', 'NY', '26-6', '—', '12:00 pm', 'read dec 25 10:00 am et', 'sa.png', 'ny.png']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toContain('San Antonio')
+    expect(html).not.toContain('stale')
+  })
+
+  it('has loading, error, not loaded, empty and stale states', () => {
+    expect(render({ kind: 'loading' })).toContain('loading games')
+    expect(render({ kind: 'error' })).toContain('could not load games')
+    expect(ready({ readAt: null, games: [] })).toContain('not loaded')
+    expect(ready({ games: [] })).toContain('no games today')
+    expect(ready({ stale: true })).toContain('stale')
+  })
+})
+
+describe('tip and read times', () => {
+  it('says why there is no tip time', () => {
+    expect(tipOf({ ...game, timeConfirmed: false })).toBe('tbd')
+    expect(tipOf({ ...game, status: 'STATUS_POSTPONED' })).toBe('ppd')
+  })
+
+  it('uses the eastern date', () => {
+    expect(readAtText('2026-12-26T03:00:00Z')).toBe('dec 25 10:00 pm et')
+  })
+})

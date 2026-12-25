@@ -138,8 +138,24 @@ body {
 
 .vs .inj {
   display: flex;
-  flex-wrap: wrap;
   align-items: stretch;
+  min-width: 0;
+}
+
+/* Each copy of the list keeps its own width, so the ticker can tell when it overflows. */
+.vs .inj .set {
+  display: flex;
+  flex: none;
+}
+
+/* One row of players; the title and read time stay put while it scrolls. */
+.vs .inj .track {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vs-rings) var(--vs-ground);
 }
 
 .vs .inj h2 {
@@ -152,6 +168,8 @@ body {
 }
 
 .vs .inj button {
+  flex: none;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -164,6 +182,17 @@ body {
 .vs .inj button:hover .m {
   background: var(--vs-rings);
   color: var(--vs-ink);
+}
+
+.vs .inj .note {
+  flex: none;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-left: 1px solid var(--vs-rings);
 }
 
 .vs .st {
@@ -421,7 +450,7 @@ body {
 }
 
 .vs .g {
-  grid-template-columns: 32px minmax(0,1fr) 20px 32px minmax(0,1fr) 44px;
+  grid-template-columns: 32px minmax(0,1fr) 20px 32px minmax(0,1fr) 64px;
 }
 
 .vs .p {
@@ -630,15 +659,17 @@ body {
     grid-template-columns: minmax(0,1fr);
   }
 
+  .vs .inj {
+    flex-direction: column;
+  }
+
   .vs .inj h2 {
-    width: 100%;
     min-height: 40px;
   }
 
-  .vs .inj button {
-    flex: 1 1 100%;
+  .vs .inj .note,
+  .vs .inj button.hold {
     border-left: 0;
-    border-top: 1px solid var(--vs-rings);
   }
 }
 

@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react'
 export type Selection =
   | { kind: 'story'; id: string }
   | { kind: 'game'; id: string }
+  | { kind: 'realGame'; id: number }
   | { kind: 'player'; id: string }
   | null
 

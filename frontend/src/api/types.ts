@@ -80,3 +80,56 @@ export interface SplitAnswer {
   filters: string[]
   games: SplitGame[]
 }
+
+// Mirrors the backend's GamesDto. Real data, unlike the sample shapes above.
+
+export interface RealSide {
+  abbreviation: string
+  name: string
+  record: string | null
+}
+
+export interface RealGame {
+  id: number
+  startTime: string
+  timeConfirmed: boolean
+  status: string
+  away: RealSide
+  home: RealSide
+}
+
+export interface RealSlate {
+  date: string
+  /** null when this date's schedule was never read. */
+  readAt: string | null
+  stale: boolean
+  games: RealGame[]
+}
+
+// Mirrors the backend's InjuriesDto.
+
+export interface RealInjury {
+  playerId: number
+  name: string
+  team: string
+  gameId: number
+  /** The source's own word, such as "Out" or "Day-To-Day". */
+  status: string
+  bodyPart: string | null
+  note: string | null
+  reportedAt: string | null
+  averageMinutes: number
+  minutesGames: number
+  /** End year of the season the average comes from. */
+  minutesSeason: number
+}
+
+export interface RealInjuries {
+  /** null when the injury list was never read. */
+  readAt: string | null
+  stale: boolean
+  /** false when we do not know who plays today. */
+  scheduleLoaded: boolean
+  minimumMinutes: number
+  injuries: RealInjury[]
+}

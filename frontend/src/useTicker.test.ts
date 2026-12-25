@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest'
+import { advance, PIXELS_PER_SECOND } from './useTicker'
+
+describe('ticker movement', () => {
+  it('moves at its set speed', () => {
+    expect(advance(10, 1000, 500)).toBe(10 + PIXELS_PER_SECOND)
+  })
+
+  it('starts over after one copy', () => {
+    expect(advance(490, 1000, 500)).toBe(PIXELS_PER_SECOND - 10)
+  })
+})

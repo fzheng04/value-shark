@@ -3,9 +3,9 @@
 import type { Game, Injury, Player, SplitAnswer, Story, Team, TeamCode } from '../api/types'
 import { ART } from './art'
 
-export const CLOCK = 'fri dec 25 · 18:04 et'
-export const FRESHNESS = 'odds 18:04 · injuries 17:40 · stats dec 24'
-export const NEWS_READ_AT = '17:40 et'
+export const CLOCK = 'fri dec 25 · 6:04 pm et'
+export const FRESHNESS = 'odds 6:04 pm · injuries 5:40 pm · stats dec 24'
+export const NEWS_READ_AT = '5:40 pm et'
 
 const team = (code: TeamCode, name: string, record: string): Team => ({ code, name, record })
 
@@ -23,11 +23,11 @@ export const TEAMS: Record<TeamCode, Team> = {
 }
 
 export const GAMES: Game[] = [
-  { id: 'g1', tip: '19:00', away: 'FOG', home: 'GRV', favorite: 'GRV', spread: -2.5, spreadOpen: -2.5, total: 221.5, totalOpen: 223.5, oddsAge: '38m', stale: true },
-  { id: 'g2', tip: '19:30', away: 'SUM', home: 'HBR', favorite: 'HBR', spread: -2.5, spreadOpen: -4.5, total: 226.5, totalOpen: 228.5, oddsAge: '4m', stale: false },
-  { id: 'g3', tip: '20:00', away: 'PIN', home: 'MSA', favorite: 'MSA', spread: -6.5, spreadOpen: -5.5, total: 231.5, totalOpen: 230.5, oddsAge: '4m', stale: false },
-  { id: 'g4', tip: '21:00', away: 'RDG', home: 'TDE', favorite: 'RDG', spread: -1.5, spreadOpen: -1.5, total: 224.5, totalOpen: 224.5, oddsAge: '4m', stale: false },
-  { id: 'g5', tip: '22:00', away: 'DLT', home: 'QRY', favorite: 'QRY', spread: -3.5, spreadOpen: -5.5, total: 219.5, totalOpen: 221.5, oddsAge: '4m', stale: false },
+  { id: 'g1', tip: '7:00 pm', away: 'FOG', home: 'GRV', favorite: 'GRV', spread: -2.5, spreadOpen: -2.5, total: 221.5, totalOpen: 223.5, oddsAge: '38m', stale: true },
+  { id: 'g2', tip: '7:30 pm', away: 'SUM', home: 'HBR', favorite: 'HBR', spread: -2.5, spreadOpen: -4.5, total: 226.5, totalOpen: 228.5, oddsAge: '4m', stale: false },
+  { id: 'g3', tip: '8:00 pm', away: 'PIN', home: 'MSA', favorite: 'MSA', spread: -6.5, spreadOpen: -5.5, total: 231.5, totalOpen: 230.5, oddsAge: '4m', stale: false },
+  { id: 'g4', tip: '9:00 pm', away: 'RDG', home: 'TDE', favorite: 'RDG', spread: -1.5, spreadOpen: -1.5, total: 224.5, totalOpen: 224.5, oddsAge: '4m', stale: false },
+  { id: 'g5', tip: '10:00 pm', away: 'DLT', home: 'QRY', favorite: 'QRY', spread: -3.5, spreadOpen: -5.5, total: 219.5, totalOpen: 221.5, oddsAge: '4m', stale: false },
 ]
 
 export const INJURIES: Injury[] = [
@@ -86,7 +86,7 @@ export const NEWS: Story[] = [
     'Harbor will be without Okafor tonight. The team listed soreness in one knee and gave no date for a return.',
     'The spread opened with Harbor at −4.5 and has moved to −2.5. The total has come down two points to 226.5.',
     'Marlow averages 26.0 points in the 11 games Okafor has missed this season, against 23.9 in all games. Vance is questionable with an ankle problem, so the rotation could be shorter still.',
-    'Tip is at 19:30 et.',
+    'Tip is at 7:30 pm et.',
   ], 'Harbor opened at −4.5 against Summit and now sit at −2.5. Marlow is expected to carry more of the scoring.'),
   story('n1', 'QRY', '2h', 'B. Writer', 'hurt', 'portrait of Trevane', 'Trevane questionable with a sore hamstring', [
     'Trevane is questionable for tonight’s game against Delta. Quarry say they will decide after warmups.',
@@ -98,7 +98,7 @@ export const NEWS: Story[] = [
   ]),
   story('n3', 'PIN', '3h', 'A. Writer', 'ball', 'a basketball on an empty floor', 'Lund a game-time call after sitting out shootaround', [
     'Lund is questionable with illness and did not take part in this morning’s shootaround.',
-    'Pines will decide close to the 20:00 et tip at Mesa.',
+    'Pines will decide close to the 8:00 pm et tip at Mesa.',
   ]),
   story('n4', 'HBR', '5h', 'D. Writer', 'hoop', 'a shot on its way to the rim', 'Harbor keep the same starting guards', [
     'Marlow starts again in the backcourt as Harbor keep the same pair of guards.',
@@ -110,7 +110,7 @@ export const NEWS: Story[] = [
   ]),
   story('n6', 'TDE', '8h', 'C. Writer', 'back', 'portrait of Baskin', 'Baskin back to a full practice', [
     'Baskin took part in a full practice and is not on tonight’s injury report.',
-    'Tide host Ridge at 21:00 et.',
+    'Tide host Ridge at 9:00 pm et.',
   ]),
   story('n7', 'SUM', '9h', 'D. Writer', 'road', 'a road through mountains', 'Summit finish a four-game road trip tonight', [
     'Tonight at Harbor is the last stop of a four-game trip.',
