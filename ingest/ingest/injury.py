@@ -4,9 +4,12 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from functools import cache
 
 import polars as pl
 from sportsdataverse.nba import espn_nba_injuries, load_nba_player_boxscore
+
+from .schedule import EASTERN
 
 log = logging.getLogger(__name__)
 
@@ -39,10 +42,22 @@ def season_of(day: date) -> int:
     return day.year + 1 if day.month >= 10 else day.year
 
 
-def _averages(season: int) -> dict[int, Minutes]:
-    box = load_nba_player_boxscore(seasons=[season])
-    if box.is_empty():
-        return {}
+@dataclass(frozen=True)
+class Athlete:
+    athlete_id: int
+    name: str
+    team_espn_id: int
+
+
+@dataclass(frozen=True)
+class BoxSeasons:
+    """This season's and last season's box scores, reduced to what injuries need."""
+
+    minutes: dict[int, Minutes]
+    athletes: list[Athlete]  # everyone listed, with the team of their latest game
+
+
+def _averages(box: pl.DataFrame, season: int) -> dict[int, Minutes]:
     played = box.filter((pl.col("season_type") == REGULAR_SEASON) & (pl.col("minutes") > 0))
     rows = played.group_by("athlete_id").agg(average=pl.col("minutes").mean(), games=pl.len())
     return {
@@ -51,9 +66,23 @@ def _averages(season: int) -> dict[int, Minutes]:
     }
 
 
-def minutes_per_game(season: int) -> dict[int, Minutes]:
-    """This season's average, or last season's for a player yet to play in this one."""
-    return {**_averages(season - 1), **_averages(season)}
+@cache
+def load_seasons(season: int) -> BoxSeasons:
+    """Minutes are this season's, or last season's for a player yet to play in this one."""
+    minutes: dict[int, Minutes] = {}
+    athletes: dict[int, Athlete] = {}
+    for year in (season - 1, season):
+        box = load_nba_player_boxscore(seasons=[year])
+        if box.is_empty():
+            continue
+        box = box.filter(pl.col("athlete_id").is_not_null())  # ESPN leaves a few rows without one
+        minutes |= _averages(box, year)
+        latest = box.sort("game_date").group_by("athlete_id").agg(
+            pl.col("athlete_display_name").last(), pl.col("team_id").last())
+        for row in latest.to_dicts():
+            athlete_id = int(row["athlete_id"])
+            athletes[athlete_id] = Athlete(athlete_id, row["athlete_display_name"], int(row["team_id"]))
+    return BoxSeasons(minutes, list(athletes.values()))
 
 
 def _athlete_id(athlete: dict) -> int | None:
@@ -71,7 +100,7 @@ def _timestamp(text: str | None) -> datetime | None:
 def fetch_injuries(season: int) -> list[Injury]:
     raw = espn_nba_injuries(return_parsed=False)
     teams = raw["injuries"]  # a missing key is a failed read, not an empty list
-    minutes = minutes_per_game(season)
+    minutes = load_seasons(season).minutes
     injuries = []
     for team in teams:
         for entry in team.get("injuries", []):

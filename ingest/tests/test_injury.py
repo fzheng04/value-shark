@@ -14,18 +14,22 @@ DONCIC = 3945274
 
 
 def box(rows):
-    return pl.DataFrame(rows, schema=["athlete_id", "season_type", "minutes"], orient="row")
+    full = [(*row, "2026-12-01", "Luka Doncic" if row[0] == DONCIC else "Jimmy Butler III", 13) for row in rows]
+    columns = ["athlete_id", "season_type", "minutes", "game_date", "athlete_display_name", "team_id"]
+    return pl.DataFrame(full, schema=columns, orient="row")
 
 
 @pytest.fixture
 def injuries(monkeypatch):
     by_season = {
-        2027: box([(DONCIC, 2, 36.0), (DONCIC, 2, 34.0), (DONCIC, 2, 0.0), (DONCIC, 1, 10.0)]),
+        2027: box([(DONCIC, 2, 36.0), (DONCIC, 2, 34.0), (DONCIC, 2, 0.0), (DONCIC, 1, 10.0), (None, 2, 12.0)]),
         2026: box([(DONCIC, 2, 20.0), (6430, 2, 31.0)]),
     }
     monkeypatch.setattr(injury, "espn_nba_injuries", lambda **_: json.loads(FIXTURE.read_text()))
     monkeypatch.setattr(injury, "load_nba_player_boxscore", lambda seasons: by_season[seasons[0]])
-    return {i.name: i for i in injury.fetch_injuries(2027)}
+    injury.load_seasons.cache_clear()
+    yield {i.name: i for i in injury.fetch_injuries(2027)}
+    injury.load_seasons.cache_clear()
 
 
 def test_reads_the_saved_list(injuries):
