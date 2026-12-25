@@ -1,0 +1,33 @@
+{
+ "team": {
+  "id": "13",
+  "abbreviation": "LAL",
+  "displayName": "Los Angeles Lakers"
+ },
+ "athletes": [
+  {
+   "id": "5113969",
+   "displayName": "Cameron Carr",
+   "jersey": "43",
+   "position": {
+    "abbreviation": "G"
+   }
+  },
+  {
+   "id": "5105817",
+   "displayName": "Carson Cooper",
+   "jersey": "20",
+   "position": {
+    "abbreviation": "C"
+   }
+  },
+  {
+   "id": "3945274",
+   "displayName": "Luka Doncic",
+   "jersey": "77",
+   "position": {
+    "abbreviation": "G"
+   }
+  }
+ ]
+}

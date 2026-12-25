@@ -63,7 +63,7 @@ def fetch_games(day: date) -> list[Game]:
     ]
 
 
-def _save_team(cursor, team: Team) -> int:
+def save_team(cursor, team: Team) -> int:
     cursor.execute(
         """
         insert into team (espn_id, abbreviation, name) values (%s, %s, %s)
@@ -81,8 +81,8 @@ def save_games(connection, day: date, games: list[Game], read_at: datetime | Non
     read_at = read_at or datetime.now(timezone.utc)
     with connection.transaction(), connection.cursor() as cursor:
         for game in games:
-            away_id = _save_team(cursor, game.away)
-            home_id = _save_team(cursor, game.home)
+            away_id = save_team(cursor, game.away)
+            home_id = save_team(cursor, game.home)
             cursor.execute(
                 """
                 insert into game (espn_id, game_date, start_time, time_confirmed, status,

@@ -1,0 +1,534 @@
+           name           | team | position |    status    
+--------------------------+------+----------+--------------
+ Aaron Wiggins            | ATL  | G        | 
+ Asa Newell               | ATL  | F        | 
+ CJ McCollum              | ATL  | G        | 
+ Corey Kispert            | ATL  | F        | 
+ Dorian Finney-Smith      | ATL  | F        | 
+ Dyson Daniels            | ATL  | G        | 
+ Henri Veesaar            | ATL  | C        | 
+ Jalen Johnson            | ATL  | F        | 
+ Jalen Wilson             | ATL  | F        | 
+ Jock Landale             | ATL  | C        | 
+ Kingston Flemings        | ATL  | G        | 
+ Luguentz Dort            | ATL  | G        | 
+ Mouhamed Gueye           | ATL  | F        | 
+ Nickeil Alexander-Walker | ATL  | G        | 
+ Onyeka Okongwu           | ATL  | F        | 
+ Rafael Castro            | ATL  | F        | 
+ RayJ Dennis              | ATL  | G        | 
+ Zuby Ejiofor             | ATL  | F        | 
+ Ben Saraf                | BKN  | G        | 
+ Chaney Johnson           | BKN  | F        | 
+ Danny Wolf               | BKN  | F        | 
+ Day'Ron Sharpe           | BKN  | C        | 
+ Drake Powell             | BKN  | G        | 
+ Egor Demin               | BKN  | G        | 
+ Grant Nelson             | BKN  | F        | 
+ Jordan Poole             | BKN  | G        | 
+ Josh Minott              | BKN  | F        | 
+ Joshua Jefferson         | BKN  | F        | 
+ Julius Randle            | BKN  | F        | 
+ Keon Ellis               | BKN  | G        | 
+ Mikel Brown Jr.          | BKN  | G        | 
+ Moritz Wagner            | BKN  | C        | 
+ Noah Clowney             | BKN  | F        | 
+ Nolan Traore             | BKN  | G        | 
+ Trey Murphy III          | BKN  | F        | 
+ Tyler Bilodeau           | BKN  | F        | 
+ Amari Williams           | BOS  | F        | Out
+ Baylor Scheierman        | BOS  | G        | 
+ Chris Cenac Jr.          | BOS  | F        | 
+ Derrick White            | BOS  | G        | 
+ Devin Carter             | BOS  | G        | 
+ Dillon Mitchell          | BOS  | F        | 
+ Hugo Gonzalez            | BOS  | G        | 
+ Jayson Tatum             | BOS  | F        | 
+ Jordan Walsh             | BOS  | G        | 
+ Luka Garza               | BOS  | C        | 
+ Mike Conley              | BOS  | G        | 
+ Mitchell Robinson        | BOS  | C        | 
+ Neemias Queta            | BOS  | C        | 
+ Paul George              | BOS  | F        | 
+ Payton Pritchard         | BOS  | G        | 
+ Ron Harper Jr.           | BOS  | G        | 
+ Sam Hauser               | BOS  | F        | 
+ Brandon Miller           | CHA  | F        | 
+ Christian Anderson       | CHA  | G        | 
+ Coby White               | CHA  | G        | 
+ Dennis Schroder          | CHA  | G        | 
+ Grant Williams           | CHA  | F        | 
+ Grayson Allen            | CHA  | G        | 
+ Hannes Steinbach         | CHA  | F        | 
+ Kon Knueppel             | CHA  | G        | 
+ Kylan Boswell            | CHA  | G        | 
+ Liam McNeeley            | CHA  | G        | 
+ Michael Ajayi            | CHA  | F        | 
+ Moussa Diabate           | CHA  | F        | 
+ Naz Reid                 | CHA  | C        | 
+ PJ Hall                  | CHA  | C        | 
+ Royce O'Neale            | CHA  | F        | 
+ Ryan Kalkbrenner         | CHA  | C        | 
+ Sion James               | CHA  | G        | 
+ Tidjane Salaun           | CHA  | F        | 
+ Buddy Hield              | CHI  | G        | 
+ Caleb Wilson             | CHI  | F        | 
+ Dailyn Swain             | CHI  | G        | 
+ Drew Peterson            | CHI  | F        | 
+ Isaac Okoro              | CHI  | F        | 
+ Jalen Smith              | CHI  | F        | 
+ Jaylin Sellers           | CHI  | G        | 
+ Jordan Hawkins           | CHI  | G        | 
+ Josh Giddey              | CHI  | G        | 
+ Leonard Miller           | CHI  | F        | 
+ Matas Buzelis            | CHI  | F        | 
+ Nic Claxton              | CHI  | C        | 
+ Noa Essengue             | CHI  | F        | 
+ Norman Powell            | CHI  | G        | 
+ Patrick Williams         | CHI  | F        | 
+ Tobe Awaka               | CHI  | F        | 
+ Tre Jones                | CHI  | G        | 
+ Zach Collins             | CHI  | F        | 
+ Craig Porter Jr.         | CLE  | G        | 
+ Donovan Mitchell         | CLE  | G        | 
+ Ernest Udeh Jr.          | CLE  | C        | 
+ Evan Mobley              | CLE  | C        | 
+ James Harden             | CLE  | G        | 
+ Jarrett Allen            | CLE  | C        | 
+ Jaylon Tyson             | CLE  | G        | 
+ Khalifa Diop             | CLE  | C        | 
+ Mario Hezonja            | CLE  | F        | 
+ Meleek Thomas            | CLE  | G        | 
+ Nae'Qwan Tomlin          | CLE  | F        | 
+ Norchad Omier            | CLE  | C        | 
+ Peyton Watson            | CLE  | G        | 
+ Sam Merrill              | CLE  | G        | 
+ Thomas Bryant            | CLE  | C        | 
+ Tyrese Proctor           | CLE  | G        | 
+ Zack Austin              | CLE  | G        | 
+ Caleb Martin             | DAL  | F        | 
+ Cooper Flagg             | DAL  | F        | 
+ Daniel Gafford           | DAL  | F        | 
+ Dereck Lively II         | DAL  | C        | 
+ Jett Howard              | DAL  | G        | 
+ Kyrie Irving             | DAL  | G        | 
+ Marcus Sasser            | DAL  | G        | 
+ Max Christie             | DAL  | G        | 
+ Morez Johnson Jr.        | DAL  | F        | 
+ Moussa Cisse             | DAL  | C        | 
+ Naji Marshall            | DAL  | F        | 
+ P.J. Washington          | DAL  | F        | 
+ Santi Aldama             | DAL  | F        | 
+ Sergio de Larrea         | DAL  | F        | 
+ Tarik Biberovic          | DAL  | F        | 
+ Tobi Lawal               | DAL  | F        | 
+ Walter Clayton Jr.       | DAL  | G        | 
+ Zaccharie Risacher       | DAL  | F        | 
+ Alpha Diallo             | DEN  | F        | 
+ Bryce Hopkins            | DEN  | F        | 
+ Cam Whitmore             | DEN  | F        | 
+ Cameron Johnson          | DEN  | F        | 
+ Christian Braun          | DEN  | G        | 
+ DaRon Holmes II          | DEN  | F        | 
+ DeMar DeRozan            | DEN  | G        | Out
+ Derrick Jones Jr.        | DEN  | F        | 
+ Jamal Murray             | DEN  | G        | 
+ Julian Strawther         | DEN  | G        | 
+ Kris Dunn                | DEN  | G        | 
+ Marvin Bagley III        | DEN  | F        | 
+ Nikola Jokic             | DEN  | C        | 
+ Rui Hachimura            | DEN  | F        | Out
+ Ryan Nembhard            | DEN  | G        | 
+ Spencer Jones            | DEN  | F        | Out
+ Trevon Brazile           | DEN  | F        | Out
+ Tyus Jones               | DEN  | G        | 
+ Ausar Thompson           | DET  | G        | 
+ Cade Cunningham          | DET  | G        | 
+ Chaz Lanier              | DET  | G        | 
+ Daniss Jenkins           | DET  | G        | 
+ Duncan Robinson          | DET  | F        | 
+ Ebuka Okorie             | DET  | G        | 
+ Elijah Harkless          | DET  | G        | 
+ Isaac Jones              | DET  | C        | 
+ Isaiah Joe               | DET  | G        | 
+ Jalen Duren              | DET  | C        | 
+ Javonte Green            | DET  | G        | 
+ John Collins             | DET  | F        | 
+ Kevin Huerter            | DET  | G        | 
+ Paul Reed                | DET  | F        | 
+ Ronald Holland II        | DET  | F        | 
+ Taurean Prince           | DET  | F        | 
+ Tolu Smith               | DET  | F        | 
+ Ugonna Onyenso           | DET  | C        | 
+ Al Horford               | GS   | C        | 
+ Brandin Podziemski       | GS   | G        | 
+ Brandon Williams         | GS   | G        | 
+ Charles Bassey           | GS   | C        | 
+ De'Anthony Melton        | GS   | G        | Out
+ Draymond Green           | GS   | F        | Probable
+ Gary Payton II           | GS   | G        | 
+ Georges Niang            | GS   | F        | 
+ Graham Ike               | GS   | F        | 
+ Gui Santos               | GS   | F        | 
+ Jimmy Butler III         | GS   | F        | Out
+ Kristaps Porzingis       | GS   | C        | Out
+ LJ Cryer                 | GS   | G        | 
+ Malevy Leons             | GS   | F        | 
+ Moses Moody              | GS   | G        | Out
+ Stephen Curry            | GS   | G        | Questionable
+ Will Richard             | GS   | G        | 
+ Yaxel Lendeborg          | GS   | F        | 
+ Alperen Sengun           | HOU  | C        | 
+ Amen Thompson            | HOU  | G        | 
+ Bogdan Bogdanovic        | HOU  | G        | 
+ Bruce Thornton           | HOU  | G        | 
+ Clint Capela             | HOU  | C        | 
+ Fred VanVleet            | HOU  | G        | 
+ Isaiah Crawford          | HOU  | F        | 
+ Jabari Smith Jr.         | HOU  | F        | 
+ Jae'Sean Tate            | HOU  | F        | 
+ Julian Phillips          | HOU  | F        | 
+ Kevin Durant             | HOU  | F        | 
+ Marcus Smart             | HOU  | G        | 
+ Oscar Tshiebwe           | HOU  | C        | 
+ Quadir Copeland          | HOU  | G        | 
+ Reed Sheppard            | HOU  | G        | 
+ Steven Adams             | HOU  | C        | 
+ Tari Eason               | HOU  | F        | 
+ Aaron Nesmith            | IND  | G        | 
+ Andrew Nembhard          | IND  | G        | 
+ Ben Sheppard             | IND  | G        | 
+ Blake Wesley             | IND  | G        | 
+ Braden Smith             | IND  | G        | 
+ Ivica Zubac              | IND  | C        | 
+ Jalen Slawson            | IND  | F        | 
+ Jarace Walker            | IND  | F        | 
+ Jay Huff                 | IND  | C        | 
+ Johnny Furphy            | IND  | G        | 
+ Kelly Oubre Jr.          | IND  | G        | 
+ Kobe Brown               | IND  | G        | 
+ Larry Nance Jr.          | IND  | F        | 
+ Obi Toppin               | IND  | F        | 
+ Pascal Siakam            | IND  | F        | 
+ Quenton Jackson          | IND  | G        | 
+ T.J. McConnell           | IND  | G        | 
+ Tyrese Haliburton        | IND  | G        | 
+ Aaron Gordon             | LAC  | F        | 
+ Baba Miller              | LAC  | F        | 
+ Bradley Beal             | LAC  | G        | 
+ Brandon Ingram           | LAC  | F        | 
+ Brook Lopez              | LAC  | C        | 
+ Cam Christie             | LAC  | G        | 
+ Darius Garland           | LAC  | G        | 
+ Gradey Dick              | LAC  | G        | 
+ Isaiah Jackson           | LAC  | F        | 
+ Jalen Pickett            | LAC  | G        | 
+ Jordan Miller            | LAC  | G        | 
+ Keaton Wagler            | LAC  | G        | 
+ Kobe Sanders             | LAC  | G        | 
+ Max Strus                | LAC  | G        | 
+ Nick Martinelli          | LAC  | F        | 
+ Yanic Konan Niederhauser | LAC  | C        | 
+ Zeke Nnaji               | LAC  | F        | 
+ AK Okereke               | LAL  | F        | 
+ Adou Thiero              | LAL  | F        | Available
+ Arthur Kaluma            | LAL  | F        | 
+ Austin Reaves            | LAL  | G        | 
+ Bronny James             | LAL  | G        | 
+ Cameron Carr             | LAL  | G        | 
+ Carson Cooper            | LAL  | C        | 
+ Chris Manon              | LAL  | G        | 
+ Collin Sexton            | LAL  | G        | 
+ Jaden Hardy              | LAL  | G        | 
+ Jake LaRavia             | LAL  | F        | 
+ Jarred Vanderbilt        | LAL  | F        | 
+ Kevon Looney             | LAL  | F        | 
+ Luka Doncic              | LAL  | G        | Out
+ Matisse Thybulle         | LAL  | G        | 
+ Quentin Grimes           | LAL  | G        | Available
+ Sandro Mamukelashvili    | LAL  | F        | 
+ Walker Kessler           | LAL  | C        | 
+ Ziaire Williams          | LAL  | F        | 
+ Cam Spencer              | MEM  | G        | 
+ Cameron Boozer           | MEM  | F        | 
+ Cedric Coward            | MEM  | F        | 
+ GG Jackson               | MEM  | F        | 
+ Isaiah Stewart           | MEM  | C        | 
+ Jahmai Mashack           | MEM  | G        | 
+ Javon Small              | MEM  | G        | 
+ Jaylen Wells             | MEM  | F        | 
+ Jerami Grant             | MEM  | F        | 
+ Karim Lopez              | MEM  | F        | 
+ Kris Murray              | MEM  | F        | 
+ Lawson Lovering          | MEM  | C        | 
+ Olivier-Maxence Prosper  | MEM  | F        | 
+ Quinten Post             | MEM  | C        | 
+ Richie Saunders          | MEM  | G        | 
+ Scotty Pippen Jr.        | MEM  | G        | 
+ Taylor Hendricks         | MEM  | F        | 
+ Ty Jerome                | MEM  | G        | 
+ Zach Edey                | MEM  | C        | 
+ Andrew Wiggins           | MIA  | F        | Available
+ Bam Adebayo              | MIA  | C        | 
+ Bobby Portis             | MIA  | F        | 
+ Davion Mitchell          | MIA  | G        | 
+ Dru Smith                | MIA  | G        | 
+ Giannis Antetokounmpo    | MIA  | F        | 
+ Keshad Johnson           | MIA  | F        | 
+ Klay Thompson            | MIA  | G        | 
+ Myron Gardner            | MIA  | F        | 
+ Nick Richards            | MIA  | C        | 
+ Nikola Jovic             | MIA  | F        | 
+ Pelle Larsson            | MIA  | G        | 
+ Ryan Conwell             | MIA  | G        | 
+ Simone Fontecchio        | MIA  | F        | 
+ Tim Hardaway Jr.         | MIA  | G        | 
+ Tre Donaldson            | MIA  | G        | 
+ Vladislav Goldin         | MIA  | C        | 
+ AJ Green                 | MIL  | G        | 
+ Bogoljub Markovic        | MIL  | F        | 
+ Brayden Burries          | MIL  | G        | 
+ Caris LeVert             | MIL  | G        | 
+ Cormac Ryan              | MIL  | G        | 
+ Gary Trent Jr.           | MIL  | G        | 
+ Jaime Jaquez Jr.         | MIL  | F        | 
+ Jericho Sims             | MIL  | C        | 
+ Kam Jones                | MIL  | G        | 
+ Kasparas Jakucionis      | MIL  | G        | 
+ Kel'el Ware              | MIL  | C        | 
+ Kyle Kuzma               | MIL  | F        | 
+ Myles Turner             | MIL  | C        | 
+ Nate Ament               | MIL  | F        | 
+ Ousmane Dieng            | MIL  | F        | 
+ Pete Nance               | MIL  | F        | 
+ Ryan Rollins             | MIL  | G        | 
+ Tyler Herro              | MIL  | G        | 
+ Anthony Edwards          | MIN  | G        | Out
+ Ayo Dosunmu              | MIN  | G        | 
+ Bones Hyland             | MIN  | G        | Out
+ Cody Williams            | MIN  | F        | 
+ Donte DiVincenzo         | MIN  | G        | Questionable
+ Isaiah Evans             | MIN  | F        | 
+ Jaden McDaniels          | MIN  | F        | 
+ Jaylen Clark             | MIN  | G        | 
+ Joan Beringer            | MIN  | F        | Out
+ Johni Broome             | MIN  | F        | 
+ Jonathan Kuminga         | MIN  | F        | Out
+ LaMelo Ball              | MIN  | G        | 
+ Rocco Zikarsky           | MIN  | C        | 
+ Rudy Gobert              | MIN  | C        | 
+ Terrence Shannon Jr.     | MIN  | G        | Out
+ Trey Lyles               | MIN  | F        | 
+ Zyon Pullin              | MIN  | G        | 
+ AJ Johnson               | NO   | G        | 
+ Bennedict Mathurin       | NO   | G        | 
+ Bryce McGowens           | NO   | G        | 
+ DeAndre Jordan           | NO   | C        | 
+ Derik Queen              | NO   | C        | 
+ Herbert Jones            | NO   | F        | 
+ Jalen Green              | NO   | G        | 
+ Jaron Pierre Jr.         | NO   | G        | 
+ Jeremiah Fears           | NO   | G        | 
+ Julian Reese             | NO   | F        | 
+ Karlo Matkovic           | NO   | F        | 
+ Malik Dia                | NO   | F        | 
+ Michael Porter Jr.       | NO   | F        | 
+ Saddiq Bey               | NO   | F        | 
+ Terance Mann             | NO   | G        | 
+ Trendon Watford          | NO   | F        | 
+ Yves Missi               | NO   | C        | 
+ Zion Williamson          | NO   | F        | 
+ Andre Drummond           | NY   | C        | 
+ Dalton Knecht            | NY   | F        | 
+ Jaden Akins              | NY   | G        | 
+ Jalen Brunson            | NY   | G        | 
+ James Wiseman            | NY   | C        | 
+ Jordan Clarkson          | NY   | G        | Available
+ Jose Alvarado            | NY   | G        | 
+ Josh Hart                | NY   | G        | 
+ Karl-Anthony Towns       | NY   | C        | 
+ Landry Shamet            | NY   | G        | Out
+ Mikal Bridges            | NY   | G        | 
+ Miles McBride            | NY   | G        | Out
+ Mohamed Diawara          | NY   | F        | Out
+ OG Anunoby               | NY   | F        | 
+ Pacome Dadiet            | NY   | F        | 
+ Tyler Kolek              | NY   | G        | 
+ Tyler Nickel             | NY   | F        | 
+ Aday Mara                | OKC  | C        | 
+ Ajay Mitchell            | OKC  | G        | Out
+ Alex Caruso              | OKC  | G        | 
+ Bennett Stirtz           | OKC  | G        | 
+ Brooks Barnhizer         | OKC  | F        | 
+ Cason Wallace            | OKC  | G        | Out
+ Chet Holmgren            | OKC  | C        | Out
+ Isaiah Hartenstein       | OKC  | C        | 
+ Jalen Williams           | OKC  | G        | Out
+ Jared McCain             | OKC  | G        | 
+ Jaylin Williams          | OKC  | F        | Out
+ Josh Dix                 | OKC  | G        | 
+ Kenrich Williams         | OKC  | G        | 
+ Micah Peavy              | OKC  | G        | 
+ Nikola Topic             | OKC  | G        | 
+ Nique Clifford           | OKC  | G        | 
+ Shai Gilgeous-Alexander  | OKC  | G        | 
+ Thomas Sorber            | OKC  | C        | Out
+ Alex Morales             | ORL  | G        | 
+ Anthony Black            | ORL  | G        | 
+ Colin Castleton          | ORL  | C        | 
+ Desmond Bane             | ORL  | G        | 
+ Franz Wagner             | ORL  | F        | 
+ Goga Bitadze             | ORL  | C        | 
+ Izaiyah Nelson           | ORL  | F        | 
+ Jalen Suggs              | ORL  | G        | 
+ Jamal Cain               | ORL  | F        | 
+ Jase Richardson          | ORL  | G        | 
+ Jevon Carter             | ORL  | G        | 
+ Jonathan Isaac           | ORL  | F        | 
+ Kevin Porter Jr.         | ORL  | G        | 
+ Nikola Vucevic           | ORL  | C        | 
+ Noah Penda               | ORL  | F        | 
+ Paolo Banchero           | ORL  | F        | 
+ Tristan da Silva         | ORL  | F        | 
+ Wendell Carter Jr.       | ORL  | C        | 
+ Adem Bona                | PHI  | C        | Available
+ Anfernee Simons          | PHI  | G        | 
+ Ariel Hukporti           | PHI  | C        | Out
+ Caleb Love               | PHI  | G        | 
+ Dean Wade                | PHI  | F        | 
+ Dominick Barlow          | PHI  | F        | 
+ Jabari Walker            | PHI  | F        | 
+ Jaylen Brown             | PHI  | G        | 
+ Joel Embiid              | PHI  | C        | Out
+ Justin Edwards           | PHI  | F        | 
+ Kentavious Caldwell-Pope | PHI  | G        | 
+ Labaron Philon Jr.       | PHI  | G        | 
+ LeBron James             | PHI  | F        | Available
+ Rayan Rupert             | PHI  | G        | 
+ Tacko Fall               | PHI  | C        | 
+ Tyrese Maxey             | PHI  | G        | 
+ VJ Edgecombe             | PHI  | G        | 
+ Collin Gillespie         | PHX  | G        | 
+ Dejounte Murray          | PHX  | G        | 
+ Devin Booker             | PHX  | G        | 
+ Dillon Brooks            | PHX  | F        | 
+ Drew Timme               | PHX  | F        | 
+ Duop Reath               | PHX  | C        | 
+ Jamaree Bouyea           | PHX  | G        | 
+ Jordan Goodwin           | PHX  | G        | 
+ Khaman Maluach           | PHX  | C        | 
+ Koa Peat                 | PHX  | F        | 
+ Luke Kennard             | PHX  | G        | 
+ Mark Williams            | PHX  | C        | 
+ Miles Bridges            | PHX  | F        | 
+ Oso Ighodaro             | PHX  | F        | 
+ Pat Spencer              | PHX  | G        | 
+ Rasheer Fleming          | PHX  | F        | 
+ Ryan Dunn                | PHX  | F        | 
+ Branden Carlson          | POR  | C        | 
+ Chris Youngblood         | POR  | G        | 
+ Damian Lillard           | POR  | G        | 
+ Deni Avdija              | POR  | F        | 
+ Donovan Clingan          | POR  | C        | 
+ Ja Morant                | POR  | G        | 
+ Jayson Kent              | POR  | G        | 
+ John Tonje               | POR  | F        | 
+ Jrue Holiday             | POR  | G        | 
+ Micah Potter             | POR  | C        | 
+ Robert Williams III      | POR  | C        | 
+ Scoot Henderson          | POR  | G        | 
+ Shaedon Sharpe           | POR  | G        | 
+ Sidy Cissoko             | POR  | G        | 
+ Toumani Camara           | POR  | F        | 
+ Vit Krejci               | POR  | G        | 
+ Yang Hansen              | POR  | C        | 
+ Carter Bryant            | SA   | F        | 
+ David Jones Garcia       | SA   | F        | 
+ De'Aaron Fox             | SA   | G        | Out
+ Devin Vassell            | SA   | G        | 
+ Dylan Harper             | SA   | G        | 
+ Harrison Barnes          | SA   | F        | 
+ Ja'Kobi Gillespie        | SA   | G        | 
+ Jayden Quaintance        | SA   | F        | Out
+ Jordan McLaughlin        | SA   | G        | 
+ Julian Champagnie        | SA   | F        | 
+ Keldon Johnson           | SA   | F        | Out
+ Luke Kornet              | SA   | C        | 
+ Maliq Brown              | SA   | F        | 
+ Stephon Castle           | SA   | G        | 
+ Tarris Reed Jr.          | SA   | C        | 
+ Tobias Harris            | SA   | F        | 
+ Victor Wembanyama        | SA   | F        | 
+ Alex Karaban             | SAC  | F        | 
+ Ben Simmons              | SAC  | G        | 
+ Daeqwon Plowden          | SAC  | G        | 
+ Darius Acuff Jr.         | SAC  | G        | 
+ De'Andre Hunter          | SAC  | F        | 
+ Domantas Sabonis         | SAC  | F        | 
+ Dylan Cardwell           | SAC  | C        | 
+ Emanuel Sharp            | SAC  | G        | 
+ Gabe Vincent             | SAC  | G        | 
+ Jonathan Mogbo           | SAC  | F        | 
+ Keegan Murray            | SAC  | F        | 
+ Leaky Black              | SAC  | F        | 
+ Malik Monk               | SAC  | G        | 
+ Maxime Raynaud           | SAC  | C        | 
+ Precious Achiuwa         | SAC  | F        | 
+ Sean Pedulla             | SAC  | G        | 
+ Zach LaVine              | SAC  | G        | 
+ Alijah Martin            | TOR  | G        | 
+ Allen Graves             | TOR  | F        | 
+ Collin Murray-Boyles     | TOR  | F        | 
+ Immanuel Quickley        | TOR  | G        | 
+ Ja'Kobe Walter           | TOR  | G        | 
+ Jaden Bradley            | TOR  | G        | 
+ Jakob Poeltl             | TOR  | C        | 
+ Jamal Shead              | TOR  | G        | 
+ Jamison Battle           | TOR  | F        | 
+ Kawhi Leonard            | TOR  | F        | 
+ Kevin McCullar Jr.       | TOR  | G        | 
+ Kyle Anderson            | TOR  | F        | 
+ Malachi Smith            | TOR  | G        | 
+ Nate Bittle              | TOR  | C        | 
+ RJ Barrett               | TOR  | F        | 
+ Scottie Barnes           | TOR  | F        | 
+ Trayce Jackson-Davis     | TOR  | F        | 
+ Tyreke Key               | TOR  | G        | 
+ Ace Bailey               | UTAH | G        | 
+ Brice Sensabaugh         | UTAH | F        | 
+ Cam Thomas               | UTAH | G        | 
+ Darryn Peterson          | UTAH | G        | 
+ Harrison Ingram          | UTAH | F        | 
+ Isaiah Collier           | UTAH | G        | 
+ Jaren Jackson Jr.        | UTAH | F        | 
+ Jaxson Hayes             | UTAH | C        | 
+ Jonas Aidoo              | UTAH | C        | 
+ Josh Green               | UTAH | G        | 
+ Josh Okogie              | UTAH | G        | 
+ Jusuf Nurkic             | UTAH | C        | 
+ Keyonte George           | UTAH | G        | 
+ Kobe Bufkin              | UTAH | G        | 
+ Kyle Filipowski          | UTAH | F        | 
+ Lauri Markkanen          | UTAH | F        | 
+ Mo Bamba                 | UTAH | C        | 
+ Svi Mykhailiuk           | UTAH | G        | 
+ AJ Dybantsa              | WSH  | F        | 
+ Alex Sarr                | WSH  | C        | 
+ Anthony Davis            | WSH  | F        | 
+ Anthony Gill             | WSH  | F        | 
+ Bilal Coulibaly          | WSH  | G        | 
+ Bub Carrington           | WSH  | G        | 
+ Deandre Ayton            | WSH  | C        | 
+ Felix Okpara             | WSH  | F        | 
+ Jamir Watkins            | WSH  | G        | 
+ John Ukomadu             | WSH  | F        | 
+ Justin Champagnie        | WSH  | F        | 
+ Khris Middleton          | WSH  | F        | 
+ Kyshawn George           | WSH  | F        | 
+ Trae Young               | WSH  | G        | 
+ Tre Johnson              | WSH  | G        | 
+ Tre Mann                 | WSH  | G        | 
+ Tristan Vukcevic         | WSH  | F        | 
+ Will Riley               | WSH  | G        | 
+(530 rows)
+

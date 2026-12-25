@@ -1,5 +1,6 @@
 package com.valueshark.injury;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -159,6 +160,25 @@ class InjuryApiTest {
                 .andExpect(jsonPath("$.teamNotes[0].filed").value(false))
                 .andExpect(jsonPath("$.teamNotes[0].carriedFrom").isEmpty())
                 .andExpect(jsonPath("$.teamNotes[1].unmatched").value(1));
+    }
+
+    @Test
+    void thePlayerStatusViewDropsAStatusTheLatestReportNoLongerHas() {
+        // Bench was on the Lakers' report of the 23rd and is off the one of the 25th
+        jdbc.sql("update player set team_id = 1 where espn_id in (1, 2)").update();
+        jdbc.sql("delete from official_status where player_id = 2").update();
+        jdbc.sql("""
+                insert into official_report values
+                    (13, '2026-12-23', true, 0, '2026-12-23T17:00Z', '2026-12-23T17:30Z')
+                """).update();
+        jdbc.sql("""
+                insert into official_status values (2, '2026-12-23', 13, 'Out', null, 23.9, 25, 2027)
+                """).update();
+
+        assertThat(jdbc.sql("select status from player_status where name = 'Starter'")
+                .query(String.class).single()).isEqualTo("Out");
+        assertThat(jdbc.sql("select count(*) from player_status where name = 'Bench' and status is null")
+                .query(Integer.class).single()).isEqualTo(1);
     }
 
     @Test
