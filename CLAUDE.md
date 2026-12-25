@@ -49,6 +49,7 @@ frontend/            React app
 backend/             Spring Boot app, owns the database schema
 ingest/              Python job: sportsdataverse to PostgreSQL
 scripts/             One-off source checks (copy in from the project files)
+test/                Cross-project tests: unit/, integration/, e2e/ (empty)
 docker-compose.yml   PostgreSQL, Redis, backend, frontend, ingest
 .env.example         Variable names only, no values
 ```
