@@ -1,0 +1,250 @@
+{
+ "timestamp": "2026-12-25T17:45:33Z",
+ "injuries": [
+  {
+   "id": "9",
+   "displayName": "Golden State Warriors",
+   "injuries": [
+    {
+     "status": "Out",
+     "date": "2026-12-25T00:52Z",
+     "shortComment": "Melton (knee) has been ruled out for Friday's game against Denver.",
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Soreness",
+      "side": "Left",
+      "returnDate": "2026-12-27"
+     },
+     "athlete": {
+      "displayName": "De'Anthony Melton",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/4066436/deanthony-melton",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-12-25T00:48Z",
+     "shortComment": "Green (abdomen) is probable for Friday's game against the Nuggets.",
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Abdomen",
+      "location": "Torso",
+      "side": "Left",
+      "returnDate": "2026-12-25"
+     },
+     "athlete": {
+      "displayName": "Draymond Green",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/6589/draymond-green",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    },
+    {
+     "status": "Day-To-Day",
+     "date": "2026-12-25T00:43Z",
+     "shortComment": "Curry (elbow) is questionable for Friday's game against Denver.",
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Elbow",
+      "location": "Arm",
+      "side": "Right",
+      "returnDate": "2026-12-25"
+     },
+     "athlete": {
+      "displayName": "Stephen Curry",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/3975/stephen-curry",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-12-11T01:09Z",
+     "shortComment": "Moody (knee) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks.",
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Surgery",
+      "side": "Left",
+      "returnDate": "2027-01-15"
+     },
+     "athlete": {
+      "displayName": "Moses Moody",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/4432171/moses-moody",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-12-11T01:02Z",
+     "shortComment": "Butler (knee) has been gradually increasing the intensity of his on-court workouts and could be cleared for certain periods of team practice within the next few weeks.",
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Surgery",
+      "side": "Right",
+      "returnDate": "2027-01-15"
+     },
+     "athlete": {
+      "displayName": "Jimmy Butler III",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/6430/jimmy-butler-iii",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-11-06T21:26Z",
+     "shortComment": "Porzingis announced on his social media that he's stepping away from basketball.",
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Illness",
+      "location": "Other",
+      "returnDate": "2027-01-02"
+     },
+     "athlete": {
+      "displayName": "Kristaps Porzingis",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/3102531/kristaps-porzingis",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "displayName": "Los Angeles Lakers",
+   "injuries": [
+    {
+     "status": "Out",
+     "date": "2026-12-25T01:17Z",
+     "shortComment": "Doncic (quadriceps) has been ruled out for Friday's game against the 76ers.",
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Quadriceps",
+      "location": "Leg",
+      "side": "Right",
+      "returnDate": "2026-12-27"
+     },
+     "athlete": {
+      "displayName": "Luka Doncic",
+      "links": [
+       {
+        "language": "en-US",
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nba/player/_/id/3945274/luka-doncic",
+        "text": "Player Card",
+        "shortText": "Player Card",
+        "isExternal": false,
+        "isPremium": false
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
