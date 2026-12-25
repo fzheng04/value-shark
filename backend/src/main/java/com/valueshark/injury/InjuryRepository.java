@@ -47,64 +47,67 @@ public class InjuryRepository {
                 .optional();
     }
 
-    /** Teams playing that date whose official report we do not have. */
-    public List<String> teamsWithoutReport(LocalDate date) {
-        return jdbc.sql("""
-                        select t.abbreviation
-                        from game g
-                        join team t on t.id in (g.away_team_id, g.home_team_id)
-                        left join official_report r on r.team_espn_id = t.espn_id and r.game_date = g.game_date
-                        where g.game_date = ? and r.submitted is not true
-                        order by g.start_time, t.abbreviation
+    /**
+     * Each team playing on :date, with the date of the official report its statuses come from: that
+     * day's once the team has filed, else the last one it filed, else null.
+     */
+    private static final String PLAYING = """
+            with playing as (
+                select g.id as game_id, g.start_time, t.espn_id, t.abbreviation,
+                       coalesce(r.submitted, false) as filed,
+                       (select max(f.game_date) from official_report f
+                        where f.team_espn_id = t.espn_id and f.submitted and f.game_date <= g.game_date) as status_date
+                from game g
+                join team t on t.id in (g.away_team_id, g.home_team_id)
+                left join official_report r on r.team_espn_id = t.espn_id and r.game_date = g.game_date
+                where g.game_date = :date
+            )
+            """;
+
+    /** Teams playing that date that have not filed, or whose statuses miss a name we could not match. */
+    public List<InjuriesDto.TeamNote> teamNotes(LocalDate date) {
+        return jdbc.sql(PLAYING + """
+                        select p.abbreviation, p.filed, case when not p.filed then p.status_date end as carried_from,
+                               coalesce(r.unmatched, 0) as unmatched
+                        from playing p
+                        left join official_report r on r.team_espn_id = p.espn_id and r.game_date = p.status_date
+                        where not p.filed or r.unmatched > 0
+                        order by p.start_time, p.abbreviation
                         """)
-                .param(date)
-                .query(String.class)
+                .param("date", date)
+                .query((row, n) -> new InjuriesDto.TeamNote(
+                        row.getString("abbreviation"),
+                        row.getBoolean("filed"),
+                        row.getObject("carried_from", LocalDate.class),
+                        row.getInt("unmatched")))
                 .list();
     }
 
     /**
-     * Injured players on a team with a game that date: out first, then by how doubtful, then minutes.
-     * The official status wins. ESPN's is used where a team has no report, or where a name on its
-     * report could not be matched, so that nobody drops off unnoticed.
+     * Injured players on a team with a game that date: out first, then by how doubtful, then minutes, with no minutes last.
+     * Statuses are the official report's only, and ESPN adds the body part and note. A player who
+     * dropped off their team's last report is not listed, and neither is one a later report lists
+     * under another team.
      */
-    public List<InjuriesDto.Injury> findPlaying(LocalDate date, BigDecimal minimumMinutes) {
-        return jdbc.sql("""
-                        with playing as (
-                            select g.id as game_id, t.espn_id, t.abbreviation, r.submitted, r.unmatched
-                            from game g
-                            join team t on t.id in (g.away_team_id, g.home_team_id)
-                            left join official_report r
-                                on r.team_espn_id = t.espn_id and r.game_date = g.game_date
-                            where g.game_date = :date
-                        ),
-                        listed as (
-                            select o.player_id, p.abbreviation, p.game_id, o.status, 'nba' as source, o.reason,
-                                   i.body_part, i.note, i.reported_at,
-                                   o.avg_minutes, o.minutes_games, o.minutes_season
-                            from official_status o
-                            join playing p on p.espn_id = o.team_espn_id
-                            left join injury i on i.player_id = o.player_id
-                            where o.game_date = :date and o.status <> 'Available'
-                            union all
-                            select i.player_id, p.abbreviation, p.game_id, i.status, 'espn', null,
-                                   i.body_part, i.note, i.reported_at,
-                                   i.avg_minutes, i.minutes_games, i.minutes_season
-                            from injury i
-                            join playing p on p.espn_id = i.team_espn_id
-                            where (p.submitted is not true or p.unmatched > 0)
-                              and not exists (select 1 from official_status o
-                                              where o.player_id = i.player_id and o.game_date = :date)
-                        )
-                        select l.*, pl.name
-                        from listed l
-                        join player pl on pl.id = l.player_id
-                        where l.avg_minutes >= :minimum
-                        order by case l.status when 'Out' then 0 when 'Doubtful' then 1
+    public List<InjuriesDto.Injury> findPlaying(LocalDate date) {
+        return jdbc.sql(PLAYING + """
+                        select o.player_id, pl.name, p.abbreviation, p.game_id, o.status,
+                               case when not p.filed then p.status_date end as carried_from, o.reason,
+                               i.body_part, i.note, i.reported_at,
+                               o.avg_minutes, o.minutes_games, o.minutes_season
+                        from playing p
+                        join official_status o on o.team_espn_id = p.espn_id and o.game_date = p.status_date
+                        join player pl on pl.id = o.player_id
+                        left join injury i on i.player_id = o.player_id
+                        where o.status <> 'Available'
+                          and not exists (select 1 from official_status newer
+                                          where newer.player_id = o.player_id
+                                            and newer.game_date > o.game_date and newer.game_date <= :date)
+                        order by case o.status when 'Out' then 0 when 'Doubtful' then 1
                                      when 'Questionable' then 2 when 'Probable' then 4 else 3 end,
-                                 l.avg_minutes desc, pl.name
+                                 o.avg_minutes desc nulls last, pl.name
                         """)
                 .param("date", date)
-                .param("minimum", minimumMinutes)
                 .query((row, n) -> {
                     OffsetDateTime reported = row.getObject("reported_at", OffsetDateTime.class);
                     return new InjuriesDto.Injury(
@@ -113,14 +116,14 @@ public class InjuryRepository {
                             row.getString("abbreviation"),
                             row.getLong("game_id"),
                             row.getString("status"),
-                            row.getString("source"),
+                            row.getObject("carried_from", LocalDate.class),
                             row.getString("reason"),
                             row.getString("body_part"),
                             row.getString("note"),
                             reported == null ? null : reported.toInstant(),
                             row.getBigDecimal("avg_minutes"),
-                            row.getInt("minutes_games"),
-                            row.getInt("minutes_season"));
+                            row.getObject("minutes_games", Integer.class),
+                            row.getObject("minutes_season", Integer.class));
                 })
                 .list();
     }

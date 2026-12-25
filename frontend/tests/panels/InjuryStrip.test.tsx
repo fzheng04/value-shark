@@ -11,7 +11,7 @@ const luka: RealInjury = {
   team: 'LAL',
   gameId: 3,
   status: 'Out',
-  source: 'nba',
+  carriedFrom: null,
   reason: 'Injury/Illness - Right Quadriceps Contusion',
   bodyPart: 'Quadriceps',
   note: 'Ruled out',
@@ -22,8 +22,7 @@ const luka: RealInjury = {
 }
 
 const report: RealInjuries = {
-  readAt: '2026-12-25T17:42:00Z', stale: false, scheduleLoaded: true, minimumMinutes: 24,
-  nbaReportAt: '2026-12-25T19:30:00Z', teamsWithoutReport: [], injuries: [luka],
+  readAt: '2026-12-25T17:42:00Z', stale: false, scheduleLoaded: true, nbaReportAt: '2026-12-25T19:30:00Z', teamNotes: [], injuries: [luka],
 }
 
 const render = (state: InjuryState) =>
@@ -36,18 +35,18 @@ const render = (state: InjuryState) =>
 const ready = (changes: Partial<RealInjuries>) => render({ kind: 'ready', report: { ...report, ...changes } })
 
 describe('injury strip', () => {
-  it('shows status, name, team, body part, cutoff and read time', () => {
+  it('shows status, name, team, body part and read time', () => {
     const html = ready({})
-    for (const text of ['st-out', '>out<', 'Luka Doncic', 'LAL · quadriceps', '24+ min a game', 'nba report dec 25 2:30 pm et']) {
+    for (const text of ['st-out', 'title="out">O<', 'Luka Doncic', 'LAL · quadriceps', 'updated 2:30 pm et']) {
       expect(html).toContain(text)
     }
     expect(html).not.toContain('stale')
   })
 
-  it('labels an espn status and a missing report', () => {
-    const html = ready({ nbaReportAt: null, injuries: [{ ...luka, source: 'espn' }] })
-    expect(html).toContain('quadriceps · espn')
-    expect(html).toContain('no nba report')
+  it('dates a carried status and falls back to the read time with no report today', () => {
+    const html = ready({ nbaReportAt: null, injuries: [{ ...luka, carriedFrom: '2026-12-23' }] })
+    expect(html).toContain('quadriceps · nba dec 23')
+    expect(html).toContain('updated 12:42 pm et')
   })
 
   it('has loading, error, not loaded, empty and stale states', () => {

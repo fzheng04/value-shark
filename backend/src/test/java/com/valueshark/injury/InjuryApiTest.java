@@ -83,22 +83,38 @@ class InjuryApiTest {
                        (3, 9, 'Out', 36.0, 25, 2027), (4, 20, 'Out', null, null, null),
                        (5, 20, 'Out', 24.0, 10, 2026), (6, 20, 'Day-To-Day', 38.0, 25, 2027)
                 """).update();
+        jdbc.sql("""
+                insert into official_report values
+                    (13, '2026-12-25', true, 0, '2026-12-25T17:00Z', '2026-12-25T17:30Z'),
+                    (20, '2026-12-25', true, 0, '2026-12-25T17:00Z', '2026-12-25T17:30Z')
+                """).update();
+        jdbc.sql("""
+                insert into official_status values
+                    (1, '2026-12-25', 13, 'Out', null, 35.9, 25, 2027),
+                    (2, '2026-12-25', 13, 'Out', null, 23.9, 25, 2027),
+                    (4, '2026-12-25', 20, 'Out', null, null, null, null),
+                    (5, '2026-12-25', 20, 'Out', null, 24.0, 10, 2026),
+                    (6, '2026-12-25', 20, 'Questionable', null, 38.0, 25, 2027)
+                """).update();
         jdbc.sql("insert into schedule_read values ('2026-12-25', '2026-12-25T15:00Z')").update();
         jdbc.sql("insert into injury_read (read_at) values ('2026-12-25T17:00Z')").update();
     }
 
     @Test
-    void listsRegularsPlayingTodayWithOutFirst() throws Exception {
+    void listsEveryoneInjuredAndPlayingTodayWithOutFirst() throws Exception {
         mvc.perform(get("/api/injuries"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stale").value(false))
                 .andExpect(jsonPath("$.scheduleLoaded").value(true))
-                .andExpect(jsonPath("$.injuries.length()").value(3))
+                .andExpect(jsonPath("$.injuries.length()").value(5))
                 .andExpect(jsonPath("$.injuries[0].name").value("Starter"))
                 .andExpect(jsonPath("$.injuries[0].team").value("LAL"))
                 .andExpect(jsonPath("$.injuries[0].gameId").value(1))
                 .andExpect(jsonPath("$.injuries[1].name").value("Cutoff"))
-                .andExpect(jsonPath("$.injuries[2].name").value("Questioned"));
+                .andExpect(jsonPath("$.injuries[2].name").value("Bench"))
+                .andExpect(jsonPath("$.injuries[3].name").value("No Minutes"))
+                .andExpect(jsonPath("$.injuries[3].averageMinutes").isEmpty())
+                .andExpect(jsonPath("$.injuries[4].name").value("Questioned"));
     }
 
     @Test
@@ -108,36 +124,41 @@ class InjuryApiTest {
     }
 
     @Test
-    void theOfficialStatusReplacesEspns() throws Exception {
-        // The 76ers have reported and the Lakers have not
+    void anUnfiledTeamShowsItsLastReportAndNotWhoDroppedOffIt() throws Exception {
+        // The Lakers last filed on the 23rd. Bench was on their report of the 21st and then dropped off.
+        jdbc.sql("delete from official_status where team_espn_id = 13").update();
+        jdbc.sql("update official_report set submitted = false where team_espn_id = 13").update();
         jdbc.sql("""
                 insert into official_report values
-                    (20, '2026-12-25', true, 0, '2026-12-25T17:00Z', '2026-12-25T17:30Z'),
-                    (13, '2026-12-25', false, 0, '2026-12-25T17:00Z', '2026-12-25T17:30Z')
+                    (13, '2026-12-21', true, 0, '2026-12-21T17:00Z', '2026-12-21T17:30Z'),
+                    (13, '2026-12-23', true, 0, '2026-12-23T17:00Z', '2026-12-23T17:30Z')
                 """).update();
         jdbc.sql("""
                 insert into official_status values
-                    (5, '2026-12-25', 20, 'Probable', 'Injury/Illness - Back', 24.0, 10, 2026)
+                    (2, '2026-12-21', 13, 'Out', null, 23.9, 25, 2027),
+                    (1, '2026-12-23', 13, 'Doubtful', null, 35.9, 25, 2027)
                 """).update();
         mvc.perform(get("/api/injuries"))
-                .andExpect(jsonPath("$.nbaReportAt").value("2026-12-25T17:00:00Z"))
-                .andExpect(jsonPath("$.teamsWithoutReport.length()").value(1))
-                .andExpect(jsonPath("$.teamsWithoutReport[0]").value("LAL"))
-                .andExpect(jsonPath("$.injuries.length()").value(2))
-                .andExpect(jsonPath("$.injuries[0].name").value("Starter"))
-                .andExpect(jsonPath("$.injuries[0].source").value("espn"))
-                .andExpect(jsonPath("$.injuries[1].name").value("Cutoff"))
-                .andExpect(jsonPath("$.injuries[1].status").value("Probable"))
-                .andExpect(jsonPath("$.injuries[1].source").value("nba"));
+                .andExpect(jsonPath("$.teamNotes.length()").value(1))
+                .andExpect(jsonPath("$.teamNotes[0].team").value("LAL"))
+                .andExpect(jsonPath("$.teamNotes[0].carriedFrom").value("2026-12-23"))
+                .andExpect(jsonPath("$.injuries.length()").value(4))
+                .andExpect(jsonPath("$.injuries[?(@.name == 'Bench')]").isEmpty())
+                .andExpect(jsonPath("$.injuries[2].name").value("Starter"))
+                .andExpect(jsonPath("$.injuries[2].carriedFrom").value("2026-12-23"));
     }
 
     @Test
-    void keepsEspnEntriesWhenANameDidNotMatch() throws Exception {
-        jdbc.sql("""
-                insert into official_report values
-                    (20, '2026-12-25', true, 1, '2026-12-25T17:00Z', '2026-12-25T17:30Z')
-                """).update();
-        mvc.perform(get("/api/injuries")).andExpect(jsonPath("$.injuries.length()").value(3));
+    void neverUsesEspnsStatusAndCountsUnmatchedNames() throws Exception {
+        jdbc.sql("delete from official_status where team_espn_id = 13").update();
+        jdbc.sql("delete from official_report where team_espn_id = 13").update();
+        jdbc.sql("update official_report set unmatched = 1").update();
+        mvc.perform(get("/api/injuries"))
+                .andExpect(jsonPath("$.injuries.length()").value(3))
+                .andExpect(jsonPath("$.teamNotes[0].team").value("LAL"))
+                .andExpect(jsonPath("$.teamNotes[0].filed").value(false))
+                .andExpect(jsonPath("$.teamNotes[0].carriedFrom").isEmpty())
+                .andExpect(jsonPath("$.teamNotes[1].unmatched").value(1));
     }
 
     @Test

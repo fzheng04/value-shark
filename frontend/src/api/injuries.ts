@@ -6,7 +6,7 @@ export type InjuryState =
   | { kind: 'error' }
   | { kind: 'ready'; report: RealInjuries }
 
-/** Injured regulars playing today, read once when the page opens. */
+/** Injured players playing today, read once when the page opens. */
 export function useTodaysInjuries(): InjuryState {
   const [state, setState] = useState<InjuryState>({ kind: 'loading' })
   useEffect(() => {

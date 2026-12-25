@@ -113,19 +113,29 @@ export interface RealInjury {
   name: string
   team: string
   gameId: number
-  /** The source's own word, such as "Out" or "Probable". */
+  /** The official report's word, such as "Out" or "Probable". */
   status: string
-  /** Whose status it is. */
-  source: 'nba' | 'espn'
+  /** The date of the report this comes from when the team has not filed today's, else null. */
+  carriedFrom: string | null
   /** The official report's reason. */
   reason: string | null
   bodyPart: string | null
   note: string | null
   reportedAt: string | null
-  averageMinutes: number
-  minutesGames: number
+  /** null, with the next two, for a player with no minutes this season or last. */
+  averageMinutes: number | null
+  minutesGames: number | null
   /** End year of the season the average comes from. */
-  minutesSeason: number
+  minutesSeason: number | null
+}
+
+export interface TeamNote {
+  team: string
+  filed: boolean
+  /** The date of the older report shown for a team that has not filed, or null. */
+  carriedFrom: string | null
+  /** Names on the report we could not match, so they are not listed. */
+  unmatched: number
 }
 
 export interface RealInjuries {
@@ -134,10 +144,9 @@ export interface RealInjuries {
   stale: boolean
   /** false when we do not know who plays today. */
   scheduleLoaded: boolean
-  minimumMinutes: number
   /** The time on the official NBA report, or null when none is stored for today. */
   nbaReportAt: string | null
-  /** Teams playing today with no official report, so their statuses are ESPN's. */
-  teamsWithoutReport: string[]
+  /** Teams playing today that have not filed, or with names we could not match. */
+  teamNotes: TeamNote[]
   injuries: RealInjury[]
 }

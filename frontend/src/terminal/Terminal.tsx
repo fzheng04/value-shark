@@ -4,6 +4,7 @@ import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
 import { ResizeBar } from './ResizeBar'
+import { StatusMark } from '../injuryStatus'
 
 const DEFAULT_HEIGHT = 250
 const SUGGESTIONS = ['SOLANO', 'HBR INJ', 'MARLOW LOG', 'HBR NEWS', `? ${SAMPLE_QUESTION}`]
@@ -103,7 +104,10 @@ export function Terminal() {
               <div key={i} className="entry">
                 <div><span className="s">$</span> {entry.command}</div>
                 {entry.lines.map((line, j) => (
-                  <div key={j} className="ln"><span className={line.tone}>{line.text}</span></div>
+                  <div key={j} className="ln">
+                    <span className={line.tone}>{line.text}</span>
+                    {line.status && <><StatusMark status={line.status} /><span>{line.after}</span></>}
+                  </div>
                 ))}
                 {entry.answer && <Answer answer={entry.answer} />}
               </div>

@@ -9,11 +9,11 @@ export const advance = (position: number, elapsed: number, copyWidth: number) =>
 
 /**
  * Scrolls `track` leftwards while its first child is wider than it is. Returns true when it should,
- * so the caller can add a second copy for a loop with no gap. Holds still while `paused`, under the
+ * so the caller can add a second copy for a loop with no gap. Holds still under the
  * pointer and during keyboard focus. It moves even when the system asks for reduced motion (the
- * owner's choice), which is why the caller has to offer a pause.
+ * owner's choice).
  */
-export function useTicker(track: RefObject<HTMLElement | null>, paused: boolean): boolean {
+export function useTicker(track: RefObject<HTMLElement | null>): boolean {
   const [moving, setMoving] = useState(false)
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export function useTicker(track: RefObject<HTMLElement | null>, paused: boolean)
   useEffect(() => {
     const element = track.current
     const first = element?.firstElementChild
-    if (!moving || paused || !element || !first) return
+    if (!moving || !element || !first) return
     // scrollLeft is rounded by the browser, so the exact position is kept here.
     let position = element.scrollLeft
     let last: number | undefined
@@ -46,7 +46,7 @@ export function useTicker(track: RefObject<HTMLElement | null>, paused: boolean)
       frame = requestAnimationFrame(step)
     })
     return () => cancelAnimationFrame(frame)
-  }, [track, moving, paused])
+  }, [track, moving])
 
   return moving
 }

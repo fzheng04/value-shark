@@ -7,6 +7,9 @@ import type { Selection } from '../selection'
 export interface Line {
   text: string
   tone?: 'm' | 'a'
+  /** An injury status shown as its letter after the text, followed by `after`. */
+  status?: string
+  after?: string
 }
 
 export interface Entry {
@@ -70,8 +73,9 @@ export function run(raw: string): Result {
   }
   if (team && verb === 'INJ' && !extra) {
     const listed = INJURIES.filter((i) => i.team === team).map((i): Line => ({
-      text: i.player.padEnd(10) + i.status.padEnd(14) + i.reason,
-      tone: i.status === 'out' ? 'a' : undefined,
+      text: i.player.padEnd(10),
+      status: i.status,
+      after: i.reason,
     }))
     return { entry: say(...(listed.length ? listed : [`nobody listed for ${team}`]), readAt) }
   }

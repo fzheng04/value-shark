@@ -11,6 +11,9 @@
   --vs-rings: #1f3138; /* borders, rules */
   --vs-muted: #86979c; /* labels, captions */
   --vs-alert: #ff5a4d; /* out, stale, errors */
+  --vs-doubtful: #ff9f43; /* injury status D */
+  --vs-questionable: #f2d14a; /* injury status Q */
+  --vs-probable: #5fd38a; /* injury status P */
 
   /* type */
   --vs-font: 'IBM Plex Mono', ui-monospace, monospace;

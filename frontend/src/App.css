@@ -148,23 +148,16 @@ body {
   flex: none;
 }
 
-/* One row of players; the title and read time stay put while it scrolls. */
+/* One row of players; the read time stays put while it scrolls. */
 .vs .inj .track {
   display: flex;
   flex: 1;
   min-width: 0;
+  /* The first player's divider sits on the panel's own border. */
+  margin-left: -1px;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--vs-rings) var(--vs-ground);
-}
-
-.vs .inj h2 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
 }
 
 .vs .inj button {
@@ -195,6 +188,10 @@ body {
   border-left: 1px solid var(--vs-rings);
 }
 
+.vs .inj > .note:first-child {
+  border-left: 0;
+}
+
 .vs .st {
   font-size: 12px;
   padding: 1px 6px;
@@ -203,14 +200,29 @@ body {
   white-space: nowrap;
 }
 
+/* Injury status letters. */
+.vs .st-mark {
+  font-weight: var(--vs-weight-semibold);
+  color: var(--vs-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .vs .st-out {
   border-color: var(--vs-alert);
   color: var(--vs-alert);
 }
 
+.vs .st-doubtful {
+  color: var(--vs-doubtful);
+}
+
 .vs .st-q {
-  border-color: var(--vs-ink);
-  color: var(--vs-ink);
+  color: var(--vs-questionable);
+}
+
+.vs .st-probable {
+  color: var(--vs-probable);
 }
 
 .vs .cols {
@@ -663,12 +675,7 @@ body {
     flex-direction: column;
   }
 
-  .vs .inj h2 {
-    min-height: 40px;
-  }
-
-  .vs .inj .note,
-  .vs .inj button.hold {
+  .vs .inj .note {
     border-left: 0;
   }
 }

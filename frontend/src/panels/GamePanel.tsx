@@ -5,6 +5,7 @@ import { StoryRows } from '../components/StoryRows'
 import { inGame, PLAYERS_BY_PRA, pra, signed } from '../lookup'
 import { INJURIES, NEWS, NEWS_READ_AT, TEAMS } from '../mock/data'
 import { useSelection } from '../selection'
+import { StatusMark } from '../injuryStatus'
 
 function Side({ team }: { team: TeamCode }) {
   return (
@@ -71,7 +72,7 @@ export function GamePanel({ game }: { game: Game }) {
           {injuries.map((i) => (
             <div key={i.player} className="kv">
               <span>{i.player} <span className="m">{i.team} · {i.reason}</span></span>
-              <span className={`st ${i.status === 'out' ? 'st-out' : 'st-q'}`}>{i.status}</span>
+              <StatusMark status={i.status} />
             </div>
           ))}
           {!injuries.length && <div className="kv m">none listed</div>}

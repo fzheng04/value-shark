@@ -14,7 +14,7 @@ the app. Test fixtures come from saved real responses.
 - Dark ground only. Square corners, hairline borders, no shadows.
 - Signal is spent sparingly: one fin, one primary action per view, one key figure per panel.
 - Alert means something is missing or broken: a player is out, a price is stale, a source
-  failed. Always with the word, never colour alone.
+  failed. Always with the word, never colour alone, except injury status letters.
 - ▲ and ▼ only say which way a line moved. They stay in ink, since a rising line is good
   for one side and bad for the other.
 - One font: IBM Plex Mono, weights 400, 500 and 600. Nothing below 12px. Tabular figures.
@@ -43,7 +43,7 @@ the app. Test fixtures come from saved real responses.
 | Disabled | Ring border, muted text |
 | Input | Label above (12px, muted), 16px text, ring border, signal border on focus |
 | Focus | 2px ink outline, 2px offset |
-| Injury tag | Full word. `out` alert, `questionable` ink, `available` muted |
+| Injury tag | A letter, full word on hover. O alert, D `#ff9f43`, Q `#f2d14a`, P `#5fd38a`, `DTD` muted |
 | Data tag | `stale · 38m` alert, `small sample · 8 games` ink, active filter muted |
 | Ticker card | Header (team, opponent, tip time), name, key figure in signal, odds footer |
 | Odds value | Line, over, under, sportsbook and age. Never without the last two |

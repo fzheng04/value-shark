@@ -4,6 +4,7 @@ import { Face } from '../components/Picture'
 import { StoryRows } from '../components/StoryRows'
 import { average, gameOf, injuryOf, pra } from '../lookup'
 import { NEWS, PLAYERS, PRICE_SETS } from '../mock/data'
+import { StatusMark } from '../injuryStatus'
 
 /** Top of the chart's scale, in points, and the bar height it maps to. */
 const CHART_MAX = 38
@@ -27,12 +28,12 @@ export function PlayerPanel({ player }: { player: Player }) {
   const status = game.stale
     ? { text: `stale line ${game.oddsAge}`, className: 'st st-out' }
     : injury
-      ? { text: injury.status, className: 'st st-q' }
+      ? null
       : { text: 'available', className: 'st' }
 
   return (
     <section className="panel" aria-label="selected player">
-      <BackBar><span className={status.className}>{status.text}</span></BackBar>
+      <BackBar>{status ? <span className={status.className}>{status.text}</span> : injury && <StatusMark status={injury.status} />}</BackBar>
       <div className="hero">
         <div className="side wide">
           <Face look={player.look} size={104} />

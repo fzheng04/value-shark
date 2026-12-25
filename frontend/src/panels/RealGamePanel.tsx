@@ -2,8 +2,8 @@ import type { InjuryState } from '../api/injuries'
 import type { RealGame, RealInjury, RealSide } from '../api/types'
 import { BackBar } from '../components/BackBar'
 import { RealTeamLogo } from '../components/RealTeamLogo'
-import { readAtText, tipOf } from '../gameTime'
-import { statusClass } from '../injuryStatus'
+import { dayText, readAtText, tipOf } from '../gameTime'
+import { StatusMark } from '../injuryStatus'
 
 function Side({ side }: { side: RealSide }) {
   return (
@@ -19,6 +19,7 @@ function Side({ side }: { side: RealSide }) {
 
 /** Such as "35.9 min over 25 games, 2026-27". */
 function minutesText(i: RealInjury): string {
+  if (i.averageMinutes === null || i.minutesSeason === null) return 'no minutes this season or last'
   const season = `${i.minutesSeason - 1}-${String(i.minutesSeason % 100).padStart(2, '0')}`
   return `${i.averageMinutes.toFixed(1)} min over ${i.minutesGames} games, ${season}`
 }
@@ -27,28 +28,31 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
   if (state.kind === 'loading') return <div className="foot">loading injuries</div>
   if (state.kind === 'error') return <div className="foot"><span className="a">error</span> · could not load injuries</div>
 
-  const { readAt, stale, minimumMinutes, nbaReportAt, teamsWithoutReport, injuries } = state.report
+  const { readAt, stale, nbaReportAt, teamNotes, injuries } = state.report
   if (!readAt) return <div className="foot">injuries are not loaded</div>
   // The report only covers today's games, so another date's game has no entry to show.
   const listed = injuries.filter((i) => i.gameId === game.id)
   return (
     <>
-      <h3>injuries · {minimumMinutes}+ min a game</h3>
+      <h3>injuries</h3>
       {listed.map((i) => (
         <div key={i.playerId} className="kv">
-          <span className={statusClass(i.status)}>{i.status.toLowerCase()}</span> {i.name} <span className="m">{i.team} · {minutesText(i)}</span>
-          <div className="m">status from {i.source}{i.reason && ` · ${i.reason}`}</div>
+          <StatusMark status={i.status} /> {i.name} <span className="m">{i.team} · {minutesText(i)}</span>
+          <div className="m">nba report{i.carriedFrom && `, ${dayText(i.carriedFrom)}`}{i.reason && ` · ${i.reason}`}</div>
           {/* ESPN's note can lag the official status, so it carries its own date. */}
           {i.note && <div className="m">espn{i.reportedAt && `, ${readAtText(i.reportedAt)}`}: {i.note}</div>}
         </div>
       ))}
       {!listed.length && <div className="kv m">none listed</div>}
-      {[game.away, game.home].filter((s) => teamsWithoutReport.includes(s.abbreviation)).map((s) => (
-        <div key={s.abbreviation} className="kv m">{s.abbreviation}: no nba report yet</div>
+      {teamNotes.filter((t) => t.team === game.away.abbreviation || t.team === game.home.abbreviation).map((t) => (
+        <div key={t.team} className="kv m">
+          {t.team}:{!t.filed && ` no nba report yet${t.carriedFrom ? `, showing ${dayText(t.carriedFrom)}` : ''}`}
+          {t.unmatched > 0 && ` ${t.unmatched} ${t.unmatched === 1 ? 'name' : 'names'} on the report not matched`}
+        </div>
       ))}
       <div className="foot">
         {stale && <><span className="a">stale</span> · </>}
-        {nbaReportAt && `nba report ${readAtText(nbaReportAt)} · `}espn read {readAtText(readAt)}
+        {nbaReportAt && `nba report ${readAtText(nbaReportAt)} · `}espn notes read {readAtText(readAt)}
       </div>
     </>
   )

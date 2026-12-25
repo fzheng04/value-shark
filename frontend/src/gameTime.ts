@@ -17,8 +17,14 @@ export function tipOf(game: RealGame): string {
   return clockText(new Date(game.startTime))
 }
 
+/** A time of day alone, such as "2:04 am et". */
+export const timeText = (iso: string) => `${clockText(new Date(iso))} et`
+
 /** When something was read, such as "dec 25 2:04 am et". */
 export function readAtText(iso: string): string {
   const at = new Date(iso)
   return `${day.format(at).toLowerCase()} ${clockText(at)} et`
 }
+
+/** A date without a time, such as "dec 23" for "2026-12-23". */
+export const dayText = (date: string) => day.format(new Date(`${date}T12:00:00Z`)).toLowerCase()
