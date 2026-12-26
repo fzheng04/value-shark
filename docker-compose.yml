@@ -1,25 +1,82 @@
-# The backend, frontend and ingest services are added once they have Dockerfiles.
+# The whole app: `docker compose up -d --build`, then http://localhost:8080.
 # Ports are bound to this machine only.
+
+# What the backend and ingest need to reach the database. Nothing else from .env goes into them.
+x-database: &database
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+  POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+
 services:
   postgres:
     image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?set in .env}
       POSTGRES_USER: ${POSTGRES_USER:?set in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
     ports:
-      - "127.0.0.1:5432:5432"
+      # Not 5432, which a PostgreSQL installed on this machine uses.
+      - "127.0.0.1:${DB_PUBLISH_PORT:-5434}:5432"
     volumes:
       # PostgreSQL 18 images expect the volume here, not at .../data
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # Over TCP, so the temporary server of a first start does not count as ready.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      <<: *database
+      SERVER_ADDRESS: 0.0.0.0
+      VALUESHARK_HEADSHOTS_DIR: /headshots
+    ports:
+      # For `npm run dev`, which passes /api here. The built page goes through nginx instead.
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - ./ingest/headshots:/headshots:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The runtime image has no curl. This checks that the server is listening, so migrations are done.
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8081"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+  ingest:
+    build: ./ingest
+    restart: unless-stopped
+    environment:
+      <<: *database
+      TZ: America/New_York
+    volumes:
+      - ./ingest/headshots:/app/ingest/headshots
+    depends_on:
+      # The backend creates the tables.
+      backend:
+        condition: service_healthy
+
+  # Nothing reads Redis yet: `docker compose --profile redis up -d redis` to start it.
   redis:
     image: redis:8
+    profiles: ["redis"]
     ports:
       - "127.0.0.1:6379:6379"
     volumes:

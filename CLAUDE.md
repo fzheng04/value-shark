@@ -4,7 +4,7 @@ A Bloomberg-terminal-inspired research platform for sports betting, basketball (
 
 It is for research only. It does not take or place bets.
 
-**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come only from the official NBA injury report; a team that has not filed today's shows the last one it filed, marked with its date. Notes and body parts are ESPN's. The strip groups injured players on teams playing today by game, earliest tip first; within a game, out first, then doubtful, questionable and probable, by minutes within each. A game that is final, postponed or cancelled drops off the strip (its game view still lists its injuries), and once all of today's games have, the strip is hidden: the one exception to every panel having an empty state. Every other injured player is listed; minutes per game (regular season; last season's average until a player has played this one) only set the order. The `player` table holds every team's roster (team, position, jersey), and the view `player_status` adds each player's status from their team's last filed report; the leaderboard is what reads rosters. **Scores and box scores are live** for NBA: the backend's `live` feature polls ESPN every 5 seconds, only while a page is open (box scores for games on screen every 5 seconds, and for every other started game every 15, or every 10 minutes once final), keeps the latest copy in memory (nothing is stored) and pushes it over `GET /api/live` (Server-Sent Events). **"Top players today" is real:** the 6 best by points + rebounds + assists. A player yet to play ranks on their season average (`player_average`, loaded by `python -m ingest`, games before today; last season's until they have played), one playing or finished on today's figures. Players ruled out are left off. The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
+**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come only from the official NBA injury report; a team that has not filed today's shows the last one it filed, marked with its date. Notes and body parts are ESPN's. The strip groups injured players on teams playing today by game, earliest tip first; within a game, out first, then doubtful, questionable and probable, by minutes within each. A game that is final, postponed or cancelled drops off the strip (its game view still lists its injuries), and once all of today's games have, the strip is hidden: the one exception to every panel having an empty state. Every other injured player is listed; minutes per game (regular season; last season's average until a player has played this one) only set the order. The `player` table holds every team's roster (team, position, jersey), and the view `player_status` adds each player's status from their team's last filed report; the leaderboard is what reads rosters. **Scores and box scores are live** for NBA: the backend's `live` feature polls ESPN every 5 seconds, only while a page is open (box scores for games on screen every 5 seconds, and for every other started game every 15, or every 10 minutes once final), keeps the latest copy in memory (nothing is stored) and pushes it over `GET /api/live` (Server-Sent Events). **"Top players today" is real:** the 6 best by points + rebounds + assists. A player yet to play ranks on their season average (`player_average`, loaded by `python -m ingest`, games before today; last season's until they have played), one playing or finished on today's figures. Players ruled out are left off. The rest of the main page still runs on invented sample data (`frontend/src/mock/`). The whole app runs with `docker compose up -d --build` at http://localhost:8080 (PostgreSQL, backend, the built page behind nginx, and ingest on its own schedule in `ingest/schedule.sh`). **The backend is run only through Docker Compose** (the owner's choice), not with `./mvnw spring-boot:run`. The data is in Docker's volume, published on port 5434; the PostgreSQL installed on the PC (5432) holds an old copy that nothing updates. Ingest's cron jobs were removed. Redis is not used yet (compose profile `redis`). The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
 
 Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it differs from this file on technology (it still says SQLite), this file wins.
 
@@ -25,6 +25,7 @@ Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it diffe
 | Database | PostgreSQL 18 | Decided (version proposed) |
 | Cache | Redis 8 | Decided (version proposed) |
 | Packaging | Docker, Docker Compose | Decided |
+| Serving the built page | nginx, which also passes `/api` to the backend | Decided |
 | Hosting | AWS EC2, after it works locally | Decided, see Deployment |
 | Stats, injuries | `sportsdataverse` 0.2.0 (Python) | Decided, tested |
 | Odds | PropLine free plan | Decided, **not tested** |
@@ -50,7 +51,7 @@ frontend/            React app
 backend/             Spring Boot app, owns the database schema
 ingest/              Python job: sportsdataverse to PostgreSQL
 scripts/             One-off source checks (copy in from the project files)
-docker-compose.yml   PostgreSQL, Redis, backend, frontend, ingest
+docker-compose.yml   PostgreSQL, backend, frontend, ingest, and Redis behind a profile
 .env.example         Variable names only, no values
 ```
 
@@ -163,16 +164,16 @@ Run `EXPLAIN (ANALYZE, BUFFERS)` before and after adding an index, and keep only
 ## Commands (planned)
 
 ```
-docker compose up -d postgres redis        # start the database and cache
-cd backend && ./mvnw spring-boot:run       # run the API
+docker compose up -d --build               # build and run the whole app, http://localhost:8080
+docker compose logs -f ingest              # or backend, frontend, postgres
+docker compose up -d postgres              # only the database, on port 5434
+docker compose up -d --build backend       # rebuild and restart the API after a change
 cd backend && ./mvnw verify                # backend tests
-cd frontend && npm run dev                 # run the UI
+cd frontend && npm run dev                 # UI with hot reload, http://localhost:5173, using the Docker backend on 8081
 cd frontend && npm test && npm run lint && npm run build  # tests, lint, type check and build
 cd ingest && pip install -r requirements.txt
-cd ingest && python -m ingest [YYYY-MM-DD]  # load a date's games (today, US Eastern) and current injuries
-ingest/run.sh                              # the same load, for cron, logged to ingest/ingest.log
-cd ingest && python -m ingest.roster           # load all 30 rosters and any new headshots
-ingest/run.sh roster                       # the same, for cron
+docker compose exec ingest python -m ingest [YYYY-MM-DD]  # load a date's games (today, US Eastern) and current injuries, now
+docker compose exec ingest python -m ingest.roster      # load all 30 rosters and any new headshots, now
 cd ingest && pytest                        # ingest tests
 ```
 
