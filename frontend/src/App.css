@@ -132,6 +132,8 @@ body {
   border-right: 1px solid var(--vs-rings);
 }
 
+.vs .hits button.on,
+.vs .hits button.on .m,
 .vs .hits button:hover,
 .vs .hits button:hover .m {
   background: var(--vs-rings);

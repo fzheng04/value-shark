@@ -6,6 +6,7 @@ export type Selection =
   | { kind: 'game'; id: string }
   | { kind: 'realGame'; id: number }
   | { kind: 'player'; id: string }
+  | { kind: 'realPlayer'; id: number }
   | null
 
 interface SelectionState {

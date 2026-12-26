@@ -228,3 +228,31 @@ export interface Leaders {
   /** Started games with no box score, whose players are left out. */
   missingGames: number[]
 }
+
+// Mirrors the backend's PlayersDto.
+
+export interface RealPlayer {
+  id: number
+  name: string
+  team: string
+  position: string | null
+  jersey: string | null
+  /** The word on the last official report the team filed, or null if not on it. */
+  status: string | null
+  reason: string | null
+  reportDate: string | null
+  /** End year of the averages' season. null, with the figures after it, for no games. */
+  season: number | null
+  games: number | null
+  points: number | null
+  rebounds: number | null
+  assists: number | null
+  pra: number | null
+}
+
+export interface RealPlayers {
+  /** When the season averages were read, or null if never. */
+  readAt: string | null
+  stale: boolean
+  players: RealPlayer[]
+}

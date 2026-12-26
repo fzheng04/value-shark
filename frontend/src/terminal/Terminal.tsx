@@ -1,17 +1,19 @@
 import type { SlateState } from '../api/games'
+import type { PlayersState } from '../api/players'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { SAMPLE_QUESTION } from '../mock/data'
 import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
 import { runEvent, searchEvents } from './events'
+import { runPlayer, searchPlayers } from './players'
 import { ResizeBar } from './ResizeBar'
 import { StatusMark } from '../injuryStatus'
 
 const DEFAULT_HEIGHT = 250
 const SUGGESTIONS = ['SOLANO', 'HBR INJ', 'MARLOW LOG', 'HBR NEWS', `? ${SAMPLE_QUESTION}`]
 
-export function Terminal({ today }: { today: SlateState }) {
+export function Terminal({ today, players }: { today: SlateState; players: PlayersState }) {
   const { select } = useSelection()
   const [open, setOpen] = useState(false)
   const [command, setCommand] = useState('')
@@ -21,6 +23,8 @@ export function Terminal({ today }: { today: SlateState }) {
   const [history, setHistory] = useState<string[]>([])
   // Which history item is in the input; null while typing a new command.
   const [recalled, setRecalled] = useState<number | null>(null)
+  // Which match the arrows are on; null until they are used.
+  const [picked, setPicked] = useState<number | null>(null)
   const draft = useRef('')
   const output = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -56,21 +60,51 @@ export function Terminal({ today }: { today: SlateState }) {
     if (!text.trim()) return
     setHistory((past) => [...past, text.trim()])
     setRecalled(null)
+    setPicked(null)
     setCommand('')
     input.current?.focus({ preventScroll: true })
     if (text.trim().toUpperCase() === 'CLEAR') {
       setLog([])
       return
     }
-    const result = runEvent(text, today) ?? run(text)
+    const result = runEvent(text, today) ?? runPlayer(text, players) ?? run(text)
     setLog((entries) => [...entries, result.entry])
     if (result.selection) select(result.selection)
   }
 
+  const named = searchPlayers(command, players)
+  const matches = searchEvents(command, today) ?? (named.length ? named : search(command))
+  // The list can shrink under the arrows when data arrives.
+  const on = picked !== null && picked < matches.length ? picked : null
+
   const onInputKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      submit(command)
+      submit(on === null ? command : matches[on].ticker)
       return
+    }
+    if (e.key === 'Tab') {
+      // Once the line already says it, Tab moves focus as usual.
+      const fill = matches[on ?? 0]?.ticker
+      if (e.shiftKey || !fill || fill === command) return
+      e.preventDefault()
+      setCommand(fill)
+      setRecalled(null)
+      setPicked(null)
+      return
+    }
+    // Up goes from the line to the matches and down comes back, unless they are going through history.
+    // The matches sit in a row, so left and right move along it.
+    if (matches.length && recalled === null) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault()
+        setPicked(e.key === 'ArrowDown' ? null : (on ?? 0))
+        return
+      }
+      if (on !== null && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault()
+        setPicked((on + (e.key === 'ArrowRight' ? 1 : matches.length - 1)) % matches.length)
+        return
+      }
     }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
     e.preventDefault()
@@ -87,8 +121,6 @@ export function Terminal({ today }: { today: SlateState }) {
       setCommand(next === null ? draft.current : history[next])
     }
   }
-
-  const matches = searchEvents(command, today) ?? search(command)
 
   return (
     <section className="term" aria-label="terminal">
@@ -122,8 +154,8 @@ export function Terminal({ today }: { today: SlateState }) {
           </div>
           {matches.length > 0 && (
             <div className="hits" aria-label="matches">
-              {matches.map((m) => (
-                <button key={m.ticker} type="button" onClick={() => submit(m.ticker)}>
+              {matches.map((m, i) => (
+                <button key={m.ticker} type="button" className={i === on ? 'on' : undefined} aria-current={i === on || undefined} onClick={() => submit(m.ticker)}>
                   <span className="name">{m.ticker}</span>
                   <span className="m">{m.detail}</span>
                 </button>
@@ -138,10 +170,10 @@ export function Terminal({ today }: { today: SlateState }) {
               aria-label="terminal command"
               placeholder="event, game, player, team, or a question"
               value={command}
-              onChange={(e) => { setCommand(e.target.value); setRecalled(null) }}
+              onChange={(e) => { setCommand(e.target.value); setRecalled(null); setPicked(null) }}
               onKeyDown={onInputKey}
             />
-            <span className="m hint">enter runs · ↑ ↓ history · esc closes</span>
+            <span className="m hint">enter runs · tab fills · ↑ matches or history · ↓ back · esc closes</span>
           </div>
         </div>
       )}
