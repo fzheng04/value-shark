@@ -12,7 +12,7 @@ import { StatusMark } from '../injuryStatus'
 const DEFAULT_HEIGHT = 250
 
 export function Terminal({ today, players }: { today: SlateState; players: PlayersState }) {
-  const { select } = useSelection()
+  const { selection, select } = useSelection()
   const [open, setOpen] = useState(false)
   const [command, setCommand] = useState('')
   const [log, setLog] = useState<Entry[]>([])
@@ -31,6 +31,12 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
   // "/" opens and closes from anywhere on the page, Escape closes.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (selection && e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey
+        && !e.isComposing && !e.defaultPrevented && !e.repeat) {
+        const target = e.target
+        if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return
+        select(null)
+      }
       const typing = e.target instanceof HTMLInputElement && e.target.value !== ''
       if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) {
         e.preventDefault()
@@ -40,7 +46,7 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [selection, select])
 
   const wasOpen = useRef(open)
   useEffect(() => {
