@@ -33,19 +33,23 @@ def injuries(monkeypatch):
     injury.load_seasons.cache_clear()
 
 
+# The saved ESPN response maps to the expected injury details.
 def test_reads_the_saved_list(injuries):
     luka = injuries["Luka Doncic"]
     assert (luka.athlete_id, luka.team_espn_id, luka.status, luka.body_part) == (DONCIC, 13, "Out", "Quadriceps")
 
 
+# Minutes per game count only games the player actually played.
 def test_averages_this_season_games_played(injuries):
     assert injuries["Luka Doncic"].minutes == injury.Minutes(35.0, 2, 2027)
 
 
+# Players without current-season appearances use last season's minutes.
 def test_uses_last_season_before_a_player_has_played(injuries):
     assert injuries["Jimmy Butler III"].minutes == injury.Minutes(31.0, 1, 2026)
 
 
+# Scoring averages exclude today's games and fall back when no earlier games qualify.
 def test_scoring_leaves_out_today_and_falls_back_to_last_season(monkeypatch):
     by_season = {
         2027: pl.concat([
@@ -66,6 +70,7 @@ def test_scoring_leaves_out_today_and_falls_back_to_last_season(monkeypatch):
     assert scoring[6430] == injury.Scoring(2026, 1, 18.0, 4.0, 3.0, 25.0)
 
 
+# The season identifier uses the year the season ends.
 def test_season_is_named_by_its_end_year():
     assert injury.season_of(date(2026, 10, 20)) == 2027
     assert injury.season_of(date(2027, 4, 1)) == 2027
@@ -87,6 +92,7 @@ def connection():
         conn.execute("drop schema ingest_test cascade")
 
 
+# Refreshing injuries removes obsolete entries without deleting player records.
 def test_saving_replaces_the_list_and_keeps_players(connection, injuries):
     listed = list(injuries.values())
     injury.save_injuries(connection, listed)

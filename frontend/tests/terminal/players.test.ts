@@ -27,29 +27,34 @@ const opened = (line: string) => {
 }
 
 describe('player names in the terminal', () => {
+  // A unique name fragment selects a player regardless of case.
   it('opens a player from part of a name, in any case', () => {
     expect(opened('JOK')).toBe(1)
     expect(opened('lebron james')).toBe(4)
     expect(opened('har jam')).toBe(5)
   })
 
+  // Player lookup tolerates missing accents and punctuation.
   it('does not need accents or punctuation', () => {
     expect(opened('jokic')).toBe(1)
     expect(opened('karl anthony towns')).toBe(2)
     expect(opened('oneale')).toBe(3)
   })
 
+  // Ambiguous names show choices without selecting a player.
   it('lists several matches without opening one', () => {
     const result = runPlayer('james', players)
     expect(result?.selection).toBeUndefined()
     expect(result?.entry.lines).toHaveLength(3)
   })
 
+  // Team labels distinguish players who share a name.
   it('tells two players with one name apart by team', () => {
     expect(searchPlayers('jalen green', players).map((m) => m.ticker)).toEqual(['Jalen Green PHX', 'Jalen Green HOU'])
     expect(opened('Jalen Green HOU')).toBe(7)
   })
 
+  // Unrelated input passes through to other command handlers.
   it('leaves other lines to the other commands', () => {
     for (const line of ['help', 'clear', 'zzz', 'j', '? jokic', 'jokic inj']) {
       expect(runPlayer(line, players)).toBeNull()

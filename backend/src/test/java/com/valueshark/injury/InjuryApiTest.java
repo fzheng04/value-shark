@@ -101,6 +101,7 @@ class InjuryApiTest {
         jdbc.sql("insert into injury_read (read_at) values ('2026-12-25T17:00Z')").update();
     }
 
+    // Today's injured players are listed with ruled-out players first.
     @Test
     void listsEveryoneInjuredAndPlayingTodayWithOutFirst() throws Exception {
         mvc.perform(get("/api/injuries"))
@@ -118,12 +119,14 @@ class InjuryApiTest {
                 .andExpect(jsonPath("$.injuries[4].name").value("Questioned"));
     }
 
+    // The injury list becomes stale after three hours.
     @Test
     void goesStaleAfterThreeHours() throws Exception {
         when(clock.instant()).thenReturn(Instant.parse("2026-12-25T20:00:01Z"));
         mvc.perform(get("/api/injuries")).andExpect(jsonPath("$.stale").value(true));
     }
 
+    // A team without a new filing carries forward only its latest reported players.
     @Test
     void anUnfiledTeamShowsItsLastReportAndNotWhoDroppedOffIt() throws Exception {
         // The Lakers last filed on the 23rd. Bench was on their report of the 21st and then dropped off.
@@ -149,6 +152,7 @@ class InjuryApiTest {
                 .andExpect(jsonPath("$.injuries[2].carriedFrom").value("2026-12-23"));
     }
 
+    // Only official statuses appear and unmatched names are counted.
     @Test
     void neverUsesEspnsStatusAndCountsUnmatchedNames() throws Exception {
         jdbc.sql("delete from official_status where team_espn_id = 13").update();
@@ -162,6 +166,7 @@ class InjuryApiTest {
                 .andExpect(jsonPath("$.teamNotes[1].unmatched").value(1));
     }
 
+    // The player view clears statuses omitted from the latest filing.
     @Test
     void thePlayerStatusViewDropsAStatusTheLatestReportNoLongerHas() {
         // Bench was on the Lakers' report of the 23rd and is off the one of the 25th
@@ -181,6 +186,7 @@ class InjuryApiTest {
                 .query(Integer.class).single()).isEqualTo(1);
     }
 
+    // The API identifies an injury list that has never been loaded.
     @Test
     void saysWhenNothingWasRead() throws Exception {
         jdbc.sql("truncate injury_read, schedule_read").update();

@@ -69,6 +69,7 @@ function press(key: string, shiftKey = false): boolean {
 }
 
 describe('terminal keys', () => {
+  // Tab completes once before returning to normal focus navigation.
   it('fills the first match with Tab, then lets Tab move on', () => {
     type('event')
     expect(press('Tab')).toBe(false)
@@ -76,6 +77,7 @@ describe('terminal keys', () => {
     expect(press('Tab')).toBe(true)
   })
 
+  // Tab without suggestions and Shift+Tab preserve keyboard navigation.
   it('leaves Tab alone with nothing to fill, and Shift+Tab always', () => {
     expect(press('Tab')).toBe(true)
     type('event')
@@ -83,6 +85,7 @@ describe('terminal keys', () => {
     expect(input().value).toBe('event')
   })
 
+  // Up enters the first suggestion and Down returns to the input.
   it('goes up to the leftmost match and down to the line again', () => {
     type('event')
     press('ArrowDown')
@@ -94,6 +97,7 @@ describe('terminal keys', () => {
     expect(input().value).toBe('event')
   })
 
+  // Horizontal navigation wraps between the first and last suggestions.
   it('moves along the matches with left and right, wrapping at both ends', () => {
     type('event')
     press('ArrowUp')
@@ -107,6 +111,7 @@ describe('terminal keys', () => {
     expect(picked()).toBe(SECOND)
   })
 
+  // Arrow keys move the text cursor until a suggestion is selected.
   it('keeps left and right for the cursor until a match is picked', () => {
     type('event')
     expect(press('ArrowLeft')).toBe(true)
@@ -114,6 +119,7 @@ describe('terminal keys', () => {
     expect(picked()).toBeNull()
   })
 
+  // Completion and execution both use the highlighted suggestion.
   it('fills or runs the picked match', () => {
     type('event')
     press('ArrowUp')
@@ -128,6 +134,7 @@ describe('terminal keys', () => {
     expect(input().value).toBe('')
   })
 
+  // Suggestions for recalled commands do not trap history navigation.
   it('still recalls history, past commands that have matches of their own', () => {
     for (const command of ['event den', 'event lakers']) {
       type(command)

@@ -28,6 +28,7 @@ const render = (state: SlateState) =>
 const ready = (changes: Partial<RealSlate>) => render({ kind: 'ready', slate: { ...slate, ...changes } })
 
 describe('games list', () => {
+  // Fresh rows show team details and Eastern tip times without a freshness warning.
   it('shows abbreviations, records, logos and eastern tip, with no read time while fresh', () => {
     const html = ready({})
     for (const text of ['SA', 'NY', '26-6', '—', '12:00 pm', 'sa.png', 'ny.png']) {
@@ -38,6 +39,7 @@ describe('games list', () => {
     expect(html).not.toContain('read dec 25')
   })
 
+  // The slate distinguishes loading, failure, missing, empty and stale schedules.
   it('has loading, error, not loaded, empty and stale states', () => {
     expect(render({ kind: 'loading' })).toContain('loading games')
     expect(render({ kind: 'error' })).toContain('could not load games')
@@ -49,11 +51,13 @@ describe('games list', () => {
 })
 
 describe('tip and read times', () => {
+  // Unconfirmed and postponed games show distinct labels in place of tip times.
   it('says why there is no tip time', () => {
     expect(tipOf({ ...game, timeConfirmed: false })).toBe('tbd')
     expect(tipOf({ ...game, status: 'STATUS_POSTPONED' })).toBe('ppd')
   })
 
+  // The displayed read time follows Eastern time across the UTC date boundary.
   it('uses the eastern date', () => {
     expect(readAtText('2026-12-26T03:00:00Z')).toBe('dec 25 10:00 pm et')
   })

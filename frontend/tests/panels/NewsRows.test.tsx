@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, it } from 'vitest'
 import { NewsRows } from '../../src/components/NewsRows'
 
+// Only ESPN photos load and a failed request restores local artwork.
 it('uses ESPN photos and falls back for failed, missing and off-host images', () => {
   const host = document.createElement('div')
   const root = createRoot(host)

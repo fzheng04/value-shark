@@ -202,4 +202,5 @@ Finish each step before starting the next. Alerts, daily brief, screener, projec
 - If a request would break a rule in this file, do not just reject it. Say which rule it breaks and why that matters, then ask me whether to go ahead.
 - Make small changes. Run the affected tests before calling work done.
 - **Ask before adding tests.** When a feature makes sense to cover with a unit, integration or end-to-end test, say which tests you would add and what each would check, and wait for me to approve or decline. Do not write new tests without approval. Keeping existing tests correct and passing needs no approval.
+- Add a brief comment above every new test explaining what behavior it checks.
 - If a choice adds a tool, a cost or a new data source, ask first.

@@ -18,6 +18,7 @@ class EspnNbaProviderTest {
         }
     }
 
+    // Each parsed score retains its game state.
     @Test
     void readsEveryScoreWithItsState() throws IOException {
         var scores = EspnNbaProvider.parseScores(fixture("espn_scoreboard_20261225"));
@@ -28,6 +29,7 @@ class EspnNbaProviderTest {
                 .isEqualTo(new LiveGameProvider.SourceScore(401909097, "post", "Final", 93, 91));
     }
 
+    // Pregame responses contain no player lines or period scores.
     @Test
     void aGameNotStartedHasNoLinesOrPeriods() throws IOException {
         var box = EspnNbaProvider.parseBoxScore(fixture("espn_summary_pre"));
@@ -41,6 +43,7 @@ class EspnNbaProviderTest {
         });
     }
 
+    // In-progress box scores list the away team first and starters before reserves.
     @Test
     void aGameInProgressPutsTheAwayTeamAndStartersFirst() throws IOException {
         var box = EspnNbaProvider.parseBoxScore(fixture("espn_summary_in"));
@@ -58,6 +61,7 @@ class EspnNbaProviderTest {
         assertThat(away.columns()).hasSameSizeAs(away.totals()).startsWith("MIN", "PTS", "FG");
     }
 
+    // Final scores preserve the provider's game description.
     @Test
     void aFinalGameKeepsTheSourcesText() throws IOException {
         var box = EspnNbaProvider.parseBoxScore(fixture("espn_summary_post"));
@@ -69,6 +73,7 @@ class EspnNbaProviderTest {
         assertThat(away.players().getFirst().stats()).startsWith("35", "7", "2-5");
     }
 
+    // Incomplete provider responses fail instead of producing partial results.
     @Test
     void aResponseWithoutTheExpectedPartsIsAnError() {
         JsonNode empty = JsonMapper.shared().readTree("{}");

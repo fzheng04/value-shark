@@ -105,6 +105,7 @@ class LiveServiceTest {
         return emitter;
     }
 
+    // No viewers means no requests to the live provider.
     @Test
     void readsNothingWithNobodyWatching() {
         service.tick();
@@ -113,6 +114,7 @@ class LiveServiceTest {
         assertThat(provider.boxReads).isZero();
     }
 
+    // Two viewers of the same game share a single read.
     @Test
     void readsAGameOnceForTwoWatchers() {
         var first = watcher();
@@ -125,6 +127,7 @@ class LiveServiceTest {
         assertThat(first.lastScores().games()).extracting(LiveDto.Score::gameId).containsExactly(1L);
     }
 
+    // Repeated polls wait for the refresh interval before fetching again.
     @Test
     void readsAgainOnlyWhenDue() {
         watcher();
@@ -138,6 +141,7 @@ class LiveServiceTest {
         assertThat(provider.boxReads).isEqualTo(2);
     }
 
+    // A failed refresh preserves the last good data and marks it stale as it ages.
     @Test
     void aFailedReadKeepsTheLastCopyWhichTurnsStale() {
         var emitter = watcher();
@@ -157,6 +161,7 @@ class LiveServiceTest {
         assertThat(emitter.lastScores().stale()).isTrue();
     }
 
+    // A failed first read cannot produce invented figures.
     @Test
     void aSourceNeverReadSendsNoFigures() {
         provider.failing = true;

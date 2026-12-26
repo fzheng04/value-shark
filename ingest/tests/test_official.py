@@ -28,6 +28,7 @@ def report(monkeypatch):
     return official.fetch_report(DAY, games, [], 2027)
 
 
+# Matched players receive official statuses and unmatched names count against their team.
 def test_matches_names_and_counts_the_ones_it_cannot(report):
     statuses = {s.athlete_id: s for s in report.statuses}
     assert (statuses[1].status, statuses[1].team_espn_id, statuses[1].minutes.average) == ("Out", 13, 35.9)
@@ -37,6 +38,7 @@ def test_matches_names_and_counts_the_ones_it_cannot(report):
     assert report.report_at.hour == 14
 
 
+# Name normalization reconciles spelling differences between the NBA and ESPN.
 @pytest.mark.parametrize(("report_name", "espn_name"), [
     ("Butler III, Jimmy", "Jimmy Butler III"),
     ("Shannon Jr, Terrence", "Terrence Shannon Jr."),
@@ -47,6 +49,7 @@ def test_report_and_espn_spellings_agree(report_name, espn_name):
     assert official.name_key(report_name) == official.name_key(espn_name)
 
 
+# Saving an updated report replaces the previous entries for that day.
 def test_saving_twice_replaces_the_day(connection, report):
     official.save_report(connection, DAY, report)
     official.save_report(connection, DAY, report)

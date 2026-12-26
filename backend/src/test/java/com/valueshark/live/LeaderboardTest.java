@@ -36,6 +36,7 @@ class LeaderboardTest {
                 ON, new Leaderboard.GameNow(true, started));
     }
 
+    // Pregame averages and current game performances share one ranking.
     @Test
     void ranksAveragesAgainstTodaysFigures() {
         var ranking = Leaderboard.rank(
@@ -55,6 +56,7 @@ class LeaderboardTest {
         assertThat(waiting.status()).isEqualTo("Questionable");
     }
 
+    // Players without usable figures are excluded from the ranking.
     @Test
     void leavesOutThoseWithNothingToRankOn() {
         var ranking = Leaderboard.rank(
@@ -66,6 +68,7 @@ class LeaderboardTest {
         assertThat(ranking.missingGames()).isEmpty();
     }
 
+    // Missing game data is reported instead of substituting a season average.
     @Test
     void namesAGameWithNoBoxScoreInsteadOfUsingAverages() {
         var ranking = Leaderboard.rank(List.of(player(1, ON, null, "50.0")), games(null), SEASON);
@@ -74,6 +77,7 @@ class LeaderboardTest {
         assertThat(ranking.missingGames()).containsExactly(ON);
     }
 
+    // Only the six highest-ranked players appear.
     @Test
     void keepsTheSixBest() {
         var candidates = new ArrayList<Leaderboard.Candidate>();

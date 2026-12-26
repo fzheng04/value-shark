@@ -32,6 +32,7 @@ def connection():
         conn.execute("drop schema ingest_test cascade")
 
 
+# A roster refresh updates returning players and clears departed players' team assignments.
 def test_loading_updates_players_and_clears_who_left(connection, lakers):
     first = lakers.players[0]
     connection.execute("insert into player (espn_id, name) values (%s, 'Old Name')", (first.athlete_id,))
@@ -46,6 +47,7 @@ def test_loading_updates_players_and_clears_who_left(connection, lakers):
     assert rows[2] == (lakers.players[2].name, None, None, None)
 
 
+# An empty response cannot wipe out a team's roster.
 def test_an_empty_roster_is_a_failed_read(monkeypatch):
     raw = json.loads(FIXTURE.read_text()) | {"athletes": []}
     monkeypatch.setattr(roster, "espn_nba_team_roster", lambda **_: raw)

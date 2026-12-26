@@ -68,6 +68,7 @@ class GameApiTest {
         jdbc.sql("insert into schedule_read values ('2026-12-25', '2026-12-25T15:00Z')").update();
     }
 
+    // A date query returns the games scheduled for that day.
     @Test
     void returnsTheDatesGames() throws Exception {
         mvc.perform(get("/api/games").param("date", "2026-12-25"))
@@ -80,6 +81,7 @@ class GameApiTest {
                 .andExpect(jsonPath("$.games[0].home.record").isEmpty());
     }
 
+    // An unread date has no fabricated read timestamp.
     @Test
     void unreadDateHasNoReadTime() throws Exception {
         mvc.perform(get("/api/games").param("date", "2026-12-24"))
@@ -88,6 +90,7 @@ class GameApiTest {
                 .andExpect(jsonPath("$.games.length()").value(0));
     }
 
+    // Invalid dates are rejected before a schedule can be returned.
     @Test
     void rejectsABadDate() throws Exception {
         mvc.perform(get("/api/games").param("date", "today")).andExpect(status().isBadRequest());

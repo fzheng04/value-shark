@@ -83,6 +83,7 @@ class PlayerApiTest {
                 """).update();
     }
 
+    // Roster entries include season averages and official injury status.
     @Test
     void listsRosteredPlayersWithAveragesAndReportStatus() throws Exception {
         mvc.perform(get("/api/players"))
@@ -99,6 +100,7 @@ class PlayerApiTest {
                 .andExpect(jsonPath("$.players[1].pra").value(41.6));
     }
 
+    // A player with no appearances has missing statistics rather than zeroes.
     @Test
     void aPlayerWithNoGamesHasNoFigures() throws Exception {
         mvc.perform(get("/api/players"))
@@ -108,12 +110,14 @@ class PlayerApiTest {
                 .andExpect(jsonPath("$.players[0].pra").isEmpty());
     }
 
+    // The API flags averages older than twelve hours.
     @Test
     void averagesGoStaleAfterTwelveHours() throws Exception {
         when(clock.instant()).thenReturn(Instant.parse("2026-12-26T03:00:01Z"));
         mvc.perform(get("/api/players")).andExpect(jsonPath("$.stale").value(true));
     }
 
+    // The response distinguishes never-loaded averages from stale ones.
     @Test
     void saysWhenAveragesWereNeverRead() throws Exception {
         jdbc.sql("truncate player_average_read").update();

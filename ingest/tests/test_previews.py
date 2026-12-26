@@ -25,6 +25,7 @@ def page(monkeypatch, tmp_path):
     return client, response
 
 
+# Cached Open Graph fields override only the feed values they supply.
 def test_preview_keeps_missing_feed_fields_and_reuses_metadata(page, monkeypatch):
     client, _ = page
     payload = {"articles": [{"id": 50879867, "headline": "Feed headline", "description": "Feed summary",
@@ -40,6 +41,7 @@ def test_preview_keeps_missing_feed_fields_and_reuses_metadata(page, monkeypatch
     client.assert_called_once()
 
 
+# Off-site URLs and redirects cannot trigger additional requests.
 def test_no_external_requests_or_redirects(page):
     client, response = page
     assert not previews.read_preview(URL.replace("www.espn.com", "www.espn.com.example.org"))
@@ -49,11 +51,13 @@ def test_no_external_requests_or_redirects(page):
     client.return_value.request.assert_called_once()
 
 
+# A different story ID or external image cannot replace trusted metadata.
 def test_mismatched_story_and_external_photo_are_rejected(page):
     assert not previews.read_preview(URL.replace("50879867", "1"))
     assert previews.photo_url("https://a.espncdn.com/combiner/i?img=https://example.org/photo/a.jpg") is None
 
 
+# A timeout closes the connection and leaves the feed available.
 def test_timeout_leaves_feed_usable(page):
     client, _ = page
     client.return_value.request.side_effect = TimeoutError()

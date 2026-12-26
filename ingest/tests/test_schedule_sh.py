@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 
+# The scheduler runs at midnight, catches missed rollovers and keeps daytime jobs.
 def test_midnight_and_missed_midnight():
     clock = """
     tick=0

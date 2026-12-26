@@ -39,6 +39,7 @@ const render = (held: Leaders | null, lost = false) =>
   )
 
 describe('top players', () => {
+  // Pregame averages are distinguishable from in-game performances.
   it('marks who is yet to play and who is playing', () => {
     const html = render(leaders)
     for (const text of ['52.4', 'DEN · 10:30 pm · avg 27 g', 'title="questionable"', 'MIN · 4:12 - 3rd', '>31<', '24 p']) {
@@ -47,6 +48,7 @@ describe('top players', () => {
     expect(html).not.toContain('stale')
   })
 
+  // A pending leaderboard, a failed load and an empty ranking have distinct messages.
   it('has loading, error and empty states', () => {
     expect(render(null)).toContain('loading players')
     expect(render(null, true)).toContain('could not load players')
@@ -56,6 +58,7 @@ describe('top players', () => {
     expect(render({ ...leaders, missingGames: [1] })).toContain('no box score for DEN @ GS')
   })
 
+  // Stale rankings are flagged for both source delays and interrupted updates.
   it('says stale when the source or our backend stops updating', () => {
     expect(render({ ...leaders, stale: true })).toContain('stale')
     expect(render(leaders, true)).toContain('stale')

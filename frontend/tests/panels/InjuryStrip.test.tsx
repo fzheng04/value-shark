@@ -35,6 +35,7 @@ const render = (state: InjuryState) =>
 const ready = (changes: Partial<RealInjuries>) => render({ kind: 'ready', report: { ...report, ...changes } })
 
 describe('injury strip', () => {
+  // Each injury includes player and team context, status, body part and freshness.
   it('shows status, name, team, body part and read time', () => {
     const html = ready({})
     for (const text of ['st-out', 'title="out">O<', 'Luka Doncic', 'LAL · quadriceps', 'updated 2:30 pm et']) {
@@ -43,12 +44,14 @@ describe('injury strip', () => {
     expect(html).not.toContain('stale')
   })
 
+  // Carried statuses retain their date when today's report is missing.
   it('dates a carried status and falls back to the read time with no report today', () => {
     const html = ready({ nbaReportAt: null, injuries: [{ ...luka, carriedFrom: '2026-12-23' }] })
     expect(html).toContain('quadriceps · nba dec 23')
     expect(html).toContain('updated 12:42 pm et')
   })
 
+  // Loading, failure, missing data, an empty list and stale data remain distinguishable.
   it('has loading, error, not loaded, empty and stale states', () => {
     expect(render({ kind: 'loading' })).toContain('loading injuries')
     expect(render({ kind: 'error' })).toContain('could not load injuries')

@@ -33,6 +33,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// All daily panels refresh at Eastern midnight and stop retrying after the ingest window.
 it.each(['2026-12-27T04:59:59Z', '2026-07-04T03:59:59Z'])('refreshes at Eastern midnight after %s', (utc) => {
   const { root, requests } = openAt(utc)
   try {
@@ -50,6 +51,7 @@ it.each(['2026-12-27T04:59:59Z', '2026-07-04T03:59:59Z'])('refreshes at Eastern 
   }
 })
 
+// A sleeping tab catches up once even if both wake events fire.
 it('catches a day change when a sleeping tab becomes visible', () => {
   const { root, requests } = openAt('2026-12-27T04:30:00Z')
   try {

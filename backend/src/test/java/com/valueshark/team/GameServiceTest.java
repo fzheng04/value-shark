@@ -20,11 +20,13 @@ class GameServiceTest {
     private final GameRepository repository = mock(GameRepository.class);
     private final GameService service = new GameService(repository, Clock.fixed(NOW, ZoneOffset.UTC));
 
+    // An omitted date resolves to today's date in Eastern time.
     @Test
     void defaultsToTheEasternDate() {
         assertThat(service.gamesOn(null).date()).isEqualTo(TODAY);
     }
 
+    // A missing schedule is distinct from an outdated one.
     @Test
     void neverReadIsNotStale() {
         GamesDto result = service.gamesOn(TODAY);
@@ -32,6 +34,7 @@ class GameServiceTest {
         assertThat(result.stale()).isFalse();
     }
 
+    // The schedule becomes stale after twelve hours.
     @Test
     void goesStaleAfterTwelveHours() {
         when(repository.readAt(TODAY)).thenReturn(Optional.of(NOW.minus(GameService.STALE_AFTER)));

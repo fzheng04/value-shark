@@ -23,6 +23,7 @@ def games(monkeypatch):
     return schedule.fetch_games(DAY)
 
 
+# The saved ESPN schedule maps to the expected games and team details.
 def test_reads_the_saved_slate(games):
     assert len(games) == 5
     first = games[0]
@@ -33,11 +34,13 @@ def test_reads_the_saved_slate(games):
     assert first.status == "STATUS_SCHEDULED"
 
 
+# A missing team record stays unknown.
 def test_missing_record_is_none():
     assert schedule._record(None) is None
     assert schedule._record([{"type": "home", "summary": "1-0"}]) is None
 
 
+# Configuration errors identify the missing database settings.
 def test_settings_name_what_is_missing(tmp_path, monkeypatch):
     for key in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD"):
         monkeypatch.delenv(key, raising=False)
@@ -60,6 +63,7 @@ def connection():
         conn.execute("drop schema ingest_test cascade")
 
 
+# Repeated imports avoid duplicates and remove games moved to another date.
 def test_saving_twice_does_not_duplicate_and_drops_moved_games(connection, games):
     schedule.save_games(connection, DAY, games)
     schedule.save_games(connection, DAY, games)
