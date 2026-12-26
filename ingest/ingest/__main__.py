@@ -10,8 +10,9 @@ from datetime import date
 
 import psycopg
 
+from .averages import save_averages
 from .config import connection_settings
-from .injury import Athlete, fetch_injuries, save_injuries, season_of
+from .injury import Athlete, fetch_injuries, load_seasons, save_injuries, season_of
 from .official import fetch_report, save_report
 from .schedule import fetch_games, save_games, today_eastern
 
@@ -27,6 +28,8 @@ def main(argv: list[str]) -> None:
         injuries = fetch_injuries(season)
         save_injuries(connection, injuries)
         print(f"stored {len(injuries)} injuries")
+        # Already downloaded for the minutes above.
+        print(f"stored {save_averages(connection, load_seasons(season).scoring)} season averages")
         # Last, so that a failure here leaves the schedule and ESPN's list loaded.
         todays_games = games if day == today else fetch_games(today)
         if not todays_games:

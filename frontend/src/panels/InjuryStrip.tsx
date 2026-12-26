@@ -77,7 +77,7 @@ function Ticker({ groups, stale }: { groups: Group[]; stale: boolean }) {
   )
 }
 
-function Injuries({ state, games }: { state: InjuryState; games: RealGame[] }) {
+function Injuries({ state, games, finished }: { state: InjuryState; games: RealGame[]; finished: number[] }) {
   if (state.kind === 'loading') return <span className="note m">loading injuries</span>
   if (state.kind === 'error') return <span className="note"><span className="a">error</span> · could not load injuries</span>
 
@@ -87,9 +87,11 @@ function Injuries({ state, games }: { state: InjuryState; games: RealGame[] }) {
   const unfiled = teamNotes.filter((t) => !t.filed).map((t) => t.team)
   // Old figures carry their date too, so a time from yesterday cannot pass as today's.
   const updatedAt = nbaReportAt ?? readAt
+  // A finished game's injuries no longer matter. Its own panel still lists them.
+  const current = injuries.filter((i) => !finished.includes(i.gameId))
   return (
     <>
-      <Ticker groups={byGame(injuries, games)} stale={stale} />
+      <Ticker groups={byGame(current, games)} stale={stale} />
       <span className="note report m" title={[`espn read ${readAtText(readAt)}`, unfiled.length ? `no nba report: ${unfiled.join(', ')}` : ''].filter(Boolean).join('. ')}>
         <span className="title">injury report</span>
         <span>
@@ -101,10 +103,21 @@ function Injuries({ state, games }: { state: InjuryState; games: RealGame[] }) {
   )
 }
 
-export function InjuryStrip({ state, games }: { state: InjuryState; games: RealGame[] }) {
+interface Props {
+  state: InjuryState
+  games: RealGame[]
+  /** Ids of games that are over, postponed or cancelled. */
+  finished?: number[]
+}
+
+export function InjuryStrip({ state, games, finished = [] }: Props) {
+  // With nothing left to play the strip goes, but never while it has a problem to show.
+  const allDone = state.kind === 'ready' && state.report.readAt !== null && state.report.scheduleLoaded
+    && games.length > 0 && games.every((g) => finished.includes(g.id))
+  if (allDone) return null
   return (
     <section className="panel inj" aria-label="injuries today">
-      <Injuries state={state} games={games} />
+      <Injuries state={state} games={games} finished={finished} />
     </section>
   )
 }

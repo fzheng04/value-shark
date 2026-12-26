@@ -197,3 +197,34 @@ export interface LiveBox {
   /** The away team comes first. */
   box: { state: LiveState; detail: string; teams: TeamBox[] } | null
 }
+
+export interface Leader {
+  playerId: number
+  name: string
+  team: string
+  gameId: number
+  state: LiveState
+  /** The source's clock text, null before tip-off. */
+  detail: string | null
+  /** Season averages before tip-off, today's figures after it. */
+  pra: number
+  points: number
+  rebounds: number
+  assists: number
+  /** Games in the average, or null for today's figures. */
+  games: number | null
+  lastSeason: boolean
+  /** Doubtful, Questionable or Probable before tip-off, else null. */
+  status: string | null
+}
+
+export interface Leaders {
+  sport: string
+  /** null when the scores could not be read, so nobody can be ranked. */
+  readAt: string | null
+  stale: boolean
+  averagesLoaded: boolean
+  players: Leader[]
+  /** Started games with no box score, whose players are left out. */
+  missingGames: number[]
+}

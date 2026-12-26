@@ -10,9 +10,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -21,8 +25,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
- * Reads the source only while someone is watching, and only the games they are watching. However many
- * pages are open, each game is read once. Nothing is stored: the latest copy lives in memory.
+ * Reads the source only while someone is watching: the games on screen, and every game that has started,
+ * which the leaderboard needs. However many pages are open, each game is read once. Nothing is stored:
+ * the latest copy lives in memory.
  */
 @Service
 public class LiveService {
@@ -32,10 +37,14 @@ public class LiveService {
 
     /** A little under the 5 second tick, so a game in progress is read on every one. */
     private static final Duration DURING_GAME = Duration.ofSeconds(4);
+    /** A game in progress that nobody has open: the leaderboard can lag a little. */
+    private static final Duration IN_BACKGROUND = Duration.ofSeconds(14);
     private static final Duration BEFORE_GAME = Duration.ofSeconds(30);
     private static final Duration AFTER_GAME = Duration.ofMinutes(10);
     /** About two missed reads of a game in progress. */
     private static final Duration GRACE = Duration.ofSeconds(10);
+    /** The averages are loaded by the ingest job, like the schedule. */
+    private static final Duration AVERAGES_STALE_AFTER = Duration.ofHours(12);
 
     /** A null gameId watches the scores only. */
     private record Watcher(SseEmitter emitter, Long gameId, Long sourceGameId) {
@@ -88,12 +97,16 @@ public class LiveService {
             scores = null;
             scoresDate = today;
         }
-        refresh(today);
+        Map<Long, Long> ids = games.idsBySourceId(today);
+        Set<Long> watched = watched();
+        refresh(today, ids, watched);
 
-        LiveDto.Scores scoresDto = scoresDto(games.idsBySourceId(today));
+        LiveDto.Scores scoresDto = scoresDto(ids);
+        LiveDto.Leaders leaders = leadersDto(today, ids, watched);
         for (Watcher watcher : watchers) {
             try {
                 send(watcher.emitter(), "scores", scoresDto);
+                send(watcher.emitter(), "leaders", leaders);
                 if (watcher.gameId() != null) {
                     send(watcher.emitter(), "box", boxDto(watcher.gameId(), boxes.get(watcher.sourceGameId())));
                 }
@@ -103,36 +116,57 @@ public class LiveService {
         }
     }
 
-    /** Reads whatever is due, all at once, so one slow game does not hold up the others. */
-    private void refresh(LocalDate today) {
+    private Set<Long> watched() {
         var watched = new HashSet<Long>();
         watchers.forEach(w -> {
             if (w.sourceGameId() != null) {
                 watched.add(w.sourceGameId());
             }
         });
+        return watched;
+    }
+
+    /** The source's ids of today's games that are in progress or over. */
+    private Set<Long> started(Map<Long, Long> ids) {
+        if (scores == null || scores.value() == null) {
+            return Set.of();
+        }
+        return scores.value().stream()
+                .filter(s -> !s.state().equals("pre") && ids.containsKey(s.sourceGameId()))
+                .map(LiveGameProvider.SourceScore::sourceGameId)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Reads whatever is due. The scores come first, as they say which games have started. The box scores
+     * are then read all at once, so one slow game does not hold up the others.
+     */
+    private void refresh(LocalDate today, Map<Long, Long> ids, Set<Long> watched) {
         boolean anyOn = scores != null && scores.value() != null
                 && scores.value().stream().anyMatch(s -> s.state().equals("in"));
+        if (isDue(scores, anyOn ? DURING_GAME : BEFORE_GAME)) {
+            scores = read("scores", scores, () -> provider.scores(today));
+        }
+        Set<Long> started = started(ids);
+        var wanted = new HashSet<>(watched);
+        wanted.addAll(started);
         try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
-            var scoreRead = isDue(scores, anyOn ? DURING_GAME : BEFORE_GAME)
-                    ? pool.submit(() -> read("scores", scores, () -> provider.scores(today)))
-                    : null;
-            var boxReads = new HashMap<Long, java.util.concurrent.Future<Copy<LiveDto.BoxScore>>>();
-            for (Long id : watched) {
+            var boxReads = new HashMap<Long, Future<Copy<LiveDto.BoxScore>>>();
+            for (Long id : wanted) {
                 Copy<LiveDto.BoxScore> last = boxes.get(id);
-                if (isDue(last, interval(last))) {
+                // A copy from before tip-off is out of date the moment the game starts.
+                boolean behind = started.contains(id) && last != null && last.value() != null
+                        && last.value().state().equals("pre");
+                if (isDue(last, behind ? DURING_GAME : interval(last, watched.contains(id)))) {
                     boxReads.put(id, pool.submit(() -> read("game " + id, last, () -> provider.boxScore(id))));
                 }
-            }
-            if (scoreRead != null) {
-                scores = scoreRead.get();
             }
             for (var entry : boxReads.entrySet()) {
                 boxes.put(entry.getKey(), entry.getValue().get());
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        } catch (java.util.concurrent.ExecutionException e) {
+        } catch (ExecutionException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -141,12 +175,12 @@ public class LiveService {
         return copy == null || Duration.between(copy.triedAt(), clock.instant()).compareTo(interval) >= 0;
     }
 
-    private static Duration interval(Copy<LiveDto.BoxScore> copy) {
+    private static Duration interval(Copy<LiveDto.BoxScore> copy, boolean watched) {
         if (copy == null || copy.value() == null) {
             return DURING_GAME;
         }
         return switch (copy.value().state()) {
-            case "in" -> DURING_GAME;
+            case "in" -> watched ? DURING_GAME : IN_BACKGROUND;
             case "post" -> AFTER_GAME;
             default -> BEFORE_GAME;
         };
@@ -187,8 +221,36 @@ public class LiveService {
         if (copy == null || copy.value() == null) {
             return new LiveDto.Box(gameId, provider.sport(), null, false, null);
         }
-        return new LiveDto.Box(gameId, provider.sport(), copy.readAt(), isStale(copy.readAt(), interval(copy)),
+        return new LiveDto.Box(gameId, provider.sport(), copy.readAt(), isStale(copy.readAt(), interval(copy, true)),
                 copy.value());
+    }
+
+    private LiveDto.Leaders leadersDto(LocalDate today, Map<Long, Long> ids, Set<Long> watched) {
+        Instant averagesReadAt = games.averagesReadAt().orElse(null);
+        if (scores == null || scores.value() == null) {
+            return new LiveDto.Leaders(provider.sport(), null, false, averagesReadAt != null, List.of(), List.of());
+        }
+        Set<Long> started = started(ids);
+        var now = new HashMap<Long, Leaderboard.GameNow>();
+        boolean stale = scoresDto(ids).stale() || averagesReadAt != null
+                && Duration.between(averagesReadAt, clock.instant()).compareTo(AVERAGES_STALE_AFTER) > 0;
+        for (var score : scores.value()) {
+            Long gameId = ids.get(score.sourceGameId());
+            if (gameId == null) {
+                continue;
+            }
+            Copy<LiveDto.BoxScore> box = boxes.get(score.sourceGameId());
+            boolean on = started.contains(score.sourceGameId());
+            now.put(gameId, new Leaderboard.GameNow(on, box == null ? null : box.value()));
+            if (on && box != null && box.value() != null) {
+                stale |= isStale(box.readAt(), interval(box, watched.contains(score.sourceGameId())));
+            }
+        }
+        // Seasons are named by their end year, and a new one starts in October.
+        int season = today.getMonthValue() >= 10 ? today.getYear() + 1 : today.getYear();
+        var ranking = Leaderboard.rank(games.candidates(today), now, season);
+        return new LiveDto.Leaders(provider.sport(), scores.readAt(), stale, averagesReadAt != null,
+                ranking.players(), ranking.missingGames());
     }
 
     private static void send(SseEmitter emitter, String name, Object data) throws IOException {

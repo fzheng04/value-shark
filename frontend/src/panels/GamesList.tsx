@@ -42,14 +42,10 @@ function Games({ state, live }: { state: SlateState; live: Live }) {
         )
       })}
       {!games.length && <div className="foot">no games today</div>}
-      <div className="foot">
-        {stale && <><span className="a">stale</span> · </>}espn schedule, read {readAtText(readAt)}
-      </div>
+      {stale && <div className="foot"><span className="a">stale</span> · espn schedule, read {readAtText(readAt)}</div>}
       {live.scores && !live.scores.readAt && <div className="foot"><span className="a">error</span> · could not read scores from espn</div>}
-      {live.scores?.readAt && (
-        <div className="foot">
-          {oldScores && <><span className="a">stale</span> · </>}espn scores, read {readAtText(live.scores.readAt)}
-        </div>
+      {oldScores && live.scores?.readAt && (
+        <div className="foot"><span className="a">stale</span> · espn scores, read {readAtText(live.scores.readAt)}</div>
       )}
     </>
   )

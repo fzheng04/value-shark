@@ -32,6 +32,10 @@ function App() {
   const realGame = selection?.kind === 'realGame' && today.kind === 'ready'
     ? today.slate.games.find((g) => g.id === selection.id) : undefined
   const live = useLive(realGame?.id ?? null)
+  const games = today.kind === 'ready' ? today.slate.games : []
+  // The live score knows a game is over before the next schedule load does.
+  const finished = games.filter((g) => ['STATUS_FINAL', 'STATUS_POSTPONED', 'STATUS_CANCELED'].includes(g.status)
+    || live.scores?.games.some((s) => s.gameId === g.id && s.state === 'post')).map((g) => g.id)
   const story = selection?.kind === 'story' ? NEWS.find((s) => s.id === selection.id) : undefined
   const game = selection?.kind === 'game' ? GAMES.find((g) => g.id === selection.id) : undefined
   const player = selection?.kind === 'player' ? PLAYERS.find((p) => p.ticker === selection.id) : undefined
@@ -41,7 +45,7 @@ function App() {
       <div className="vs">
         <Header />
         <main className="stack page">
-          <InjuryStrip state={injuries} games={today.kind === 'ready' ? today.slate.games : []} />
+          <InjuryStrip state={injuries} games={games} finished={finished} />
           <div className="cols">
             <div className="stack">
               {story ? <ArticlePanel story={story} />
@@ -52,7 +56,7 @@ function App() {
             </div>
             <aside className="stack">
               <GamesList state={today} live={live} />
-              <TopPlayers />
+              <TopPlayers state={today} live={live} />
             </aside>
           </div>
         </main>

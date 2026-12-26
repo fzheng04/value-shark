@@ -21,20 +21,21 @@ const slate: RealSlate = { date: '2026-12-25', readAt: '2026-12-25T15:00:00Z', s
 const render = (state: SlateState) =>
   renderToStaticMarkup(
     <SelectionContext value={{ selection: null, select: () => {} }}>
-      <GamesList state={state} live={{ scores: null, box: null, lost: false }} />
+      <GamesList state={state} live={{ scores: null, box: null, leaders: null, lost: false }} />
     </SelectionContext>,
   )
 
 const ready = (changes: Partial<RealSlate>) => render({ kind: 'ready', slate: { ...slate, ...changes } })
 
 describe('games list', () => {
-  it('shows abbreviations, records, logos, eastern tip and read time', () => {
+  it('shows abbreviations, records, logos and eastern tip, with no read time while fresh', () => {
     const html = ready({})
-    for (const text of ['SA', 'NY', '26-6', '—', '12:00 pm', 'read dec 25 10:00 am et', 'sa.png', 'ny.png']) {
+    for (const text of ['SA', 'NY', '26-6', '—', '12:00 pm', 'sa.png', 'ny.png']) {
       expect(html).toContain(text)
     }
     expect(html).not.toContain('San Antonio')
     expect(html).not.toContain('stale')
+    expect(html).not.toContain('read dec 25')
   })
 
   it('has loading, error, not loaded, empty and stale states', () => {
@@ -43,6 +44,7 @@ describe('games list', () => {
     expect(ready({ readAt: null, games: [] })).toContain('not loaded')
     expect(ready({ games: [] })).toContain('no games today')
     expect(ready({ stale: true })).toContain('stale')
+    expect(ready({ stale: true })).toContain('read dec 25 10:00 am et')
   })
 })
 

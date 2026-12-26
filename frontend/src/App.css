@@ -198,6 +198,18 @@ body {
   border-left: 1px solid var(--vs-rings);
 }
 
+/* A moving row can be dragged with the mouse. */
+.vs .inj .track.draggable,
+.vs .inj .track.draggable button {
+  cursor: grab;
+  user-select: none;
+}
+
+.vs .inj .track.draggable:active,
+.vs .inj .track.draggable:active button {
+  cursor: grabbing;
+}
+
 /* The game that starts each group, set off by a stronger divider. */
 .vs .inj button.matchup {
   flex-direction: column;
@@ -564,6 +576,15 @@ body {
 .vs .logo {
   display: block;
   flex: none;
+}
+
+/* A real headshot is wider than it is tall. */
+.vs .p.real {
+  grid-template-columns: 60px minmax(0,1fr) auto;
+}
+
+.vs .p .about {
+  display: block;
 }
 
 .vs .ab {

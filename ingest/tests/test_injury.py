@@ -13,9 +13,10 @@ MIGRATIONS = Path(__file__).resolve().parents[2] / "backend/src/main/resources/d
 DONCIC = 3945274
 
 
-def box(rows):
-    full = [(*row, "2026-12-01", "Luka Doncic" if row[0] == DONCIC else "Jimmy Butler III", 13) for row in rows]
-    columns = ["athlete_id", "season_type", "minutes", "game_date", "athlete_display_name", "team_id"]
+def box(rows, day="2026-12-01", line=(30, 8, 9)):
+    full = [(*row, day, "Luka Doncic" if row[0] == DONCIC else "Jimmy Butler III", 13, *line) for row in rows]
+    columns = ["athlete_id", "season_type", "minutes", "game_date", "athlete_display_name", "team_id",
+               "points", "rebounds", "assists"]
     return pl.DataFrame(full, schema=columns, orient="row")
 
 
@@ -43,6 +44,26 @@ def test_averages_this_season_games_played(injuries):
 
 def test_uses_last_season_before_a_player_has_played(injuries):
     assert injuries["Jimmy Butler III"].minutes == injury.Minutes(31.0, 1, 2026)
+
+
+def test_scoring_leaves_out_today_and_falls_back_to_last_season(monkeypatch):
+    by_season = {
+        2027: pl.concat([
+            box([(DONCIC, 2, 36.0)], "2026-12-01", (30, 8, 9)),
+            box([(DONCIC, 2, 34.0)], "2026-12-03", (20, 7, 6)),
+            box([(DONCIC, 2, 0.0)], "2026-12-05", (0, 0, 0)),
+            box([(DONCIC, 2, 30.0), (6430, 2, 30.0)], "2026-12-25", (60, 20, 20)),
+        ]),
+        2026: box([(DONCIC, 2, 20.0), (6430, 2, 31.0)], "2026-01-10", (18, 4, 3)),
+    }
+    monkeypatch.setattr(injury, "today_eastern", lambda: date(2026, 12, 25))
+    monkeypatch.setattr(injury, "load_nba_player_boxscore", lambda seasons: by_season[seasons[0]])
+    injury.load_seasons.cache_clear()
+    scoring = injury.load_seasons(2027).scoring
+    injury.load_seasons.cache_clear()
+
+    assert scoring[DONCIC] == injury.Scoring(2027, 2, 25.0, 7.5, 7.5, 40.0)
+    assert scoring[6430] == injury.Scoring(2026, 1, 18.0, 4.0, 3.0, 25.0)
 
 
 def test_season_is_named_by_its_end_year():

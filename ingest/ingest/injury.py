@@ -2,14 +2,14 @@
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from functools import cache
 
 import polars as pl
 from sportsdataverse.nba import espn_nba_injuries, load_nba_player_boxscore
 
-from .schedule import EASTERN
+from .schedule import EASTERN, today_eastern
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +23,18 @@ class Minutes:
     average: float
     games: int
     season: int
+
+
+@dataclass(frozen=True)
+class Scoring:
+    """Averages a game. pra is points + rebounds + assists."""
+
+    season: int
+    games: int
+    points: float
+    rebounds: float
+    assists: float
+    pra: float
 
 
 @dataclass(frozen=True)
@@ -51,10 +63,11 @@ class Athlete:
 
 @dataclass(frozen=True)
 class BoxSeasons:
-    """This season's and last season's box scores, reduced to what injuries need."""
+    """This season's and last season's box scores, reduced to what we use."""
 
     minutes: dict[int, Minutes]
     athletes: list[Athlete]  # everyone listed, with the team of their latest game
+    scoring: dict[int, Scoring] = field(default_factory=dict)  # games before today
 
 
 def _averages(box: pl.DataFrame, season: int) -> dict[int, Minutes]:
@@ -66,23 +79,45 @@ def _averages(box: pl.DataFrame, season: int) -> dict[int, Minutes]:
     }
 
 
+def _scoring(box: pl.DataFrame, season: int, before: date) -> dict[int, Scoring]:
+    played = box.filter(
+        (pl.col("season_type") == REGULAR_SEASON) & (pl.col("minutes") > 0)
+        # Today's game is shown on its own, so it must not be in the average too.
+        & (pl.col("game_date").cast(pl.String) < before.isoformat()))
+    rows = played.group_by("athlete_id").agg(
+        games=pl.len(),
+        points=pl.col("points").mean(),
+        rebounds=pl.col("rebounds").mean(),
+        assists=pl.col("assists").mean(),
+        pra=(pl.col("points") + pl.col("rebounds") + pl.col("assists")).mean(),
+    )
+    return {
+        int(row["athlete_id"]): Scoring(season, row["games"], *(
+            round(row[stat], 1) for stat in ("points", "rebounds", "assists", "pra")))
+        for row in rows.to_dicts()
+        if row["pra"] is not None
+    }
+
+
 @cache
 def load_seasons(season: int) -> BoxSeasons:
     """Minutes are this season's, or last season's for a player yet to play in this one."""
     minutes: dict[int, Minutes] = {}
     athletes: dict[int, Athlete] = {}
+    scoring: dict[int, Scoring] = {}
     for year in (season - 1, season):
         box = load_nba_player_boxscore(seasons=[year])
         if box.is_empty():
             continue
         box = box.filter(pl.col("athlete_id").is_not_null())  # ESPN leaves a few rows without one
         minutes |= _averages(box, year)
+        scoring |= _scoring(box, year, today_eastern())
         latest = box.sort("game_date").group_by("athlete_id").agg(
             pl.col("athlete_display_name").last(), pl.col("team_id").last())
         for row in latest.to_dicts():
             athlete_id = int(row["athlete_id"])
             athletes[athlete_id] = Athlete(athlete_id, row["athlete_display_name"], int(row["team_id"]))
-    return BoxSeasons(minutes, list(athletes.values()))
+    return BoxSeasons(minutes, list(athletes.values()), scoring)
 
 
 def _athlete_id(athlete: dict) -> int | None:

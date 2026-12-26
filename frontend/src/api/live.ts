@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { LiveBox, LiveScores } from './types'
+import type { Leaders, LiveBox, LiveScores } from './types'
 
 export interface Live {
   scores: LiveScores | null
   /** The latest box score received, which may be for a game selected earlier. */
   box: LiveBox | null
+  leaders: Leaders | null
   /** True when updates have stopped arriving, so what is held is getting old. */
   lost: boolean
 }
@@ -16,6 +17,7 @@ const SILENCE_MS = 15_000
 export function useLive(gameId: number | null): Live {
   const [scores, setScores] = useState<LiveScores | null>(null)
   const [box, setBox] = useState<LiveBox | null>(null)
+  const [leaders, setLeaders] = useState<Leaders | null>(null)
   const [lost, setLost] = useState(false)
 
   useEffect(() => {
@@ -31,6 +33,10 @@ export function useLive(gameId: number | null): Live {
       heard()
       setScores(JSON.parse(event.data) as LiveScores)
     })
+    source.addEventListener('leaders', (event: MessageEvent<string>) => {
+      heard()
+      setLeaders(JSON.parse(event.data) as Leaders)
+    })
     source.addEventListener('box', (event: MessageEvent<string>) => {
       heard()
       setBox(JSON.parse(event.data) as LiveBox)
@@ -43,5 +49,5 @@ export function useLive(gameId: number | null): Live {
     }
   }, [gameId])
 
-  return { scores, box, lost }
+  return { scores, box, leaders, lost }
 }
