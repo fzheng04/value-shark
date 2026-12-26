@@ -63,13 +63,40 @@ body {
   border-bottom: 1px solid var(--vs-rings);
 }
 
+/* "value", the fin wordmark and the tagline on one line. */
+.vs .brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+
+.vs .lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  line-height: 1;
+}
+
+/* The two words of the name match. */
+.vs .value,
+.vs .mark {
+  font-size: 26px;
+  font-weight: var(--vs-weight-semibold);
+  letter-spacing: var(--vs-tracking-display);
+}
+
+.vs .tagline {
+  font-size: var(--vs-size-label);
+  line-height: 1;
+  letter-spacing: var(--vs-tracking-small);
+}
+
 .vs .mark {
   display: flex;
   align-items: flex-end;
   margin: 0;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -.04em;
   line-height: 1;
 }
 

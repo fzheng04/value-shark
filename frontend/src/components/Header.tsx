@@ -1,18 +1,34 @@
-import { CLOCK, FRESHNESS } from '../mock/data'
+import { useEffect, useState } from 'react'
+import { nowText } from '../gameTime'
+
+/** The date and time on this computer, kept current. */
+function useNow(): string {
+  const [now, setNow] = useState(() => nowText(new Date()))
+  useEffect(() => {
+    const timer = setInterval(() => setNow(nowText(new Date())), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return now
+}
 
 export function Header() {
+  const now = useNow()
   return (
     <header className="top">
-      <h1 className="mark">
-        <span aria-hidden="true">sh</span>
-        <span className="fin" aria-hidden="true" />
-        <span aria-hidden="true">rk</span>
-        <span className="sr">Value Shark, today</span>
-      </h1>
+      <div className="brand">
+        <h1 className="lockup">
+          <span className="value" aria-hidden="true">value</span>
+          <span className="mark" aria-hidden="true">
+            <span>sh</span>
+            <span className="fin" />
+            <span>rk</span>
+          </span>
+          <span className="sr">Value Shark, today</span>
+        </h1>
+        <span className="tagline m">scan. measure. surface.</span>
+      </div>
       <div className="clock">
-        <span>{CLOCK}</span>
-        <span className="m">{FRESHNESS}</span>
-        <span className="st st-q">sample data</span>
+        <span>{now}</span>
       </div>
     </header>
   )

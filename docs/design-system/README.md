@@ -24,7 +24,7 @@ the app. Test fixtures come from saved real responses.
 
 ## Logo
 
-- The wordmark is VALUE over "sh", a fin, "rk". The fin is the a. Give screen readers the real "a".
+- The wordmark is "value" then "sh", a fin, "rk", on one line with both words the same size. The fin is the a. Give screen readers the real "a".
 - Fin shape: `clip-path: polygon(0 100%, 18% 62%, 40% 28%, 70% 0, 66% 40%, 70% 70%, 80% 100%)`, filled with signal.
 - The mark is the fin on a sonar scope: three rings and a crosshair, in the ring colour.
 - Keep clear space equal to the fin's height on every side.

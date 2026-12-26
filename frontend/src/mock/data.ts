@@ -3,8 +3,6 @@
 import type { Game, Injury, Player, SplitAnswer, Story, Team, TeamCode } from '../api/types'
 import { ART } from './art'
 
-export const CLOCK = 'fri dec 25 · 6:04 pm et'
-export const FRESHNESS = 'odds 6:04 pm · injuries 5:40 pm · stats dec 24'
 export const NEWS_READ_AT = '5:40 pm et'
 
 const team = (code: TeamCode, name: string, record: string): Team => ({ code, name, record })

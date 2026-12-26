@@ -28,3 +28,11 @@ export function readAtText(iso: string): string {
 
 /** A date without a time, such as "dec 23" for "2026-12-23". */
 export const dayText = (date: string) => day.format(new Date(`${date}T12:00:00Z`)).toLowerCase()
+
+/** The reader's own date and time, such as "fri dec 25 · 6:04 pm". The other times here are US Eastern. */
+export function nowText(at: Date): string {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-US', options).format(at).toLowerCase()
+  const date = `${part({ weekday: 'short' })} ${part({ month: 'short', day: 'numeric' })}`
+  return `${date} · ${part({ hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).replace(/\s/g, ' ')}`
+}

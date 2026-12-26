@@ -12,7 +12,7 @@ Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it diffe
 
 1. **No paid APIs, tools or services.** Ask before adding anything that needs a card or could start charging.
 2. **The chatbot never calculates or recalls a number.** The model only turns a question into a structured query. Our code runs it and formats the answer.
-3. **Never invent data.** If a source is missing or stale, show that. No placeholder odds or stats outside tests, except the labelled UI sample data in `frontend/src/mock/`, which goes when the backend is connected.
+3. **Never invent data.** If a source is missing or stale, show that. No placeholder odds or stats outside tests, except the UI sample data in `frontend/src/mock/` (not labelled on screen, by the owner's choice), which goes when the backend is connected.
 4. **Secrets stay in `.env`,** which is gitignored. Never log, print or commit an API key. The browser never sees one.
 5. **Private use only for now.** ESPN and NBA data are not cleared for a published betting product. Publishing needs a data licensing check first.
 
