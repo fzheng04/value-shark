@@ -1,6 +1,7 @@
 import type { InjuryState } from '../api/injuries'
 import type { RealGame, RealInjury, RealSide } from '../api/types'
 import { BackBar } from '../components/BackBar'
+import { Headshot } from '../components/Headshot'
 import { RealTeamLogo } from '../components/RealTeamLogo'
 import { dayText, readAtText, tipOf } from '../gameTime'
 import { StatusMark } from '../injuryStatus'
@@ -37,6 +38,7 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
       <h3>injuries</h3>
       {listed.map((i) => (
         <div key={i.playerId} className="kv">
+          <Headshot playerId={i.playerId} height={48} />
           <StatusMark status={i.status} /> {i.name} <span className="m">{i.team} · {minutesText(i)}</span>
           <div className="m">nba report{i.carriedFrom && `, ${dayText(i.carriedFrom)}`}{i.reason && ` · ${i.reason}`}</div>
           {/* ESPN's note can lag the official status, so it carries its own date. */}

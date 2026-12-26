@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 
 /** Slow enough to read a name and click it. */
-export const PIXELS_PER_SECOND = 30
+export const PIXELS_PER_SECOND = 40
 
 /** Where the ticker is after `elapsed` ms, starting over once one whole copy has passed. */
 export const advance = (position: number, elapsed: number, copyWidth: number) =>

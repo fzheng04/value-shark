@@ -4,7 +4,7 @@ A Bloomberg-terminal-inspired research platform for sports betting, basketball (
 
 It is for research only. It does not take or place bets.
 
-**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come only from the official NBA injury report; a team that has not filed today's shows the last one it filed, marked with its date. Notes and body parts are ESPN's. The strip lists injured players on teams playing today, out first, then doubtful, questionable and probable, by minutes within each. Every injured player is listed; minutes per game (regular season; last season's average until a player has played this one) only set the order. The `player` table holds every team's roster (team, position, jersey), and the view `player_status` adds each player's status from their team's last filed report; nothing in the app reads rosters yet. The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
+**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come only from the official NBA injury report; a team that has not filed today's shows the last one it filed, marked with its date. Notes and body parts are ESPN's. The strip groups injured players on teams playing today by game, earliest tip first; within a game, out first, then doubtful, questionable and probable, by minutes within each. Every injured player is listed; minutes per game (regular season; last season's average until a player has played this one) only set the order. The `player` table holds every team's roster (team, position, jersey), and the view `player_status` adds each player's status from their team's last filed report; nothing in the app reads rosters yet. The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
 
 Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it differs from this file on technology (it still says SQLite), this file wins.
 
@@ -89,7 +89,7 @@ Use constructor injection, records for DTOs, and `BigDecimal` for lines and pric
 
 Source of truth: the page "Value Shark Design System" in https://claude.ai/artifact/5gcJwR2gZuhucxuGbdr5Tz. Read it before building or restyling UI. Its players, books and figures are invented; never copy them into the app.
 
-Define these once as CSS variables and use no other colours. The exceptions are the three injury status colours below the table and the full-colour team logos in `frontend/src/assets/logos/` (from ESPN, trademarks of the NBA and its teams, private use only):
+Define these once as CSS variables and use no other colours. The exceptions are the three injury status colours below the table the full-colour team logos in `frontend/src/assets/logos/` (from ESPN, trademarks of the NBA and its teams, private use only) and the player headshots (ESPN's, private use only; `ingest.roster` saves them to the gitignored `ingest/headshots/`, the backend serves them at `/api/players/{id}/headshot`, and a player without one gets a plain silhouette, never another picture):
 
 | Token | Value | Use |
 |---|---|---|
@@ -113,7 +113,7 @@ Define these once as CSS variables and use no other colours. The exceptions are 
 - **Commands:** ticker, then what to show: `INJ`, `PTS LINE`, `LOG`, `SPLIT`, `NEWS`. `?` asks the chatbot. `/` focuses the bar. `HELP` (its list is not written yet; the owner will write it) and `CLEAR` work, ↑ ↓ recall earlier commands, and the terminal height can be dragged. `LOG`, `SPLIT`, `NEWS`, `?` and `/` are proposed.
 - **Times:** 12-hour with am or pm, such as `7:30 pm`.
 - **Voice:** lowercase, short, exact. Names keep their capitals; tickers and commands are uppercase. Report, never tip: no "lock", "pick" or "sure thing". Never write "live" for polled odds.
-- **Motion:** only two things move: the cursor blinks, and the injury strip scrolls left when its players do not fit (30px a second, held still under the pointer, and during keyboard focus). The cursor stops under `prefers-reduced-motion`; the strip moves regardless, by the owner's choice.
+- **Motion:** only two things move: the cursor blinks, and the injury strip scrolls left when its players do not fit (40px a second, held still under the pointer, and during keyboard focus). The cursor stops under `prefers-reduced-motion`; the strip moves regardless, by the owner's choice.
 
 ## Domain rules that are easy to get wrong
 
@@ -170,7 +170,7 @@ cd frontend && npm test && npm run lint && npm run build  # tests, lint, type ch
 cd ingest && pip install -r requirements.txt
 cd ingest && python -m ingest [YYYY-MM-DD]  # load a date's games (today, US Eastern) and current injuries
 ingest/run.sh                              # the same load, for cron, logged to ingest/ingest.log
-cd ingest && python -m ingest.roster           # load all 30 rosters
+cd ingest && python -m ingest.roster           # load all 30 rosters and any new headshots
 ingest/run.sh roster                       # the same, for cron
 cd ingest && pytest                        # ingest tests
 ```

@@ -39,7 +39,7 @@ function App() {
       <div className="vs">
         <Header />
         <main className="stack page">
-          <InjuryStrip state={injuries} />
+          <InjuryStrip state={injuries} games={today.kind === 'ready' ? today.slate.games : []} />
           <div className="cols">
             <div className="stack">
               {story ? <ArticlePanel story={story} />

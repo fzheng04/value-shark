@@ -37,5 +37,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# ESPN headshots, downloaded by ingest
+ingest/headshots/
+
 # Windows download metadata
 *:Zone.Identifier

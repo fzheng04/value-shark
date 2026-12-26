@@ -28,7 +28,7 @@ const report: RealInjuries = {
 const render = (state: InjuryState) =>
   renderToStaticMarkup(
     <SelectionContext value={{ selection: null, select: () => {} }}>
-      <InjuryStrip state={state} />
+      <InjuryStrip state={state} games={[]} />
     </SelectionContext>,
   )
 

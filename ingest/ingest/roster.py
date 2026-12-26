@@ -6,6 +6,7 @@ import psycopg
 from sportsdataverse.nba import espn_nba_team_roster, espn_nba_teams
 
 from .config import connection_settings
+from .headshots import save_headshots
 from .schedule import Team, save_team
 
 TEAMS = 30
@@ -17,6 +18,7 @@ class Player:
     name: str
     position: str | None
     jersey: str | None
+    has_headshot: bool = False
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,7 @@ def fetch_roster(team_espn_id: int) -> Roster:
             name=a["displayName"],
             position=(a.get("position") or {}).get("abbreviation"),
             jersey=a.get("jersey"),
+            has_headshot=bool(a.get("headshot")),
         )
         for a in raw["athletes"]
     ]
@@ -80,6 +83,8 @@ def main() -> None:
     with psycopg.connect(**connection_settings()) as connection:
         save_rosters(connection, rosters)
     print(f"stored {sum(len(r.players) for r in rosters)} players on {len(rosters)} rosters")
+    saved, failed = save_headshots([p.athlete_id for r in rosters for p in r.players if p.has_headshot])
+    print(f"saved {saved} new headshots, {failed} failed")
 
 
 if __name__ == "__main__":
