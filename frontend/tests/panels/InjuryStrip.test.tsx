@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { InjuryState } from '../../src/api/injuries'
 import type { RealInjuries, RealInjury } from '../../src/api/types'
 import { SelectionContext } from '../../src/selection'
+import { RealGamePanel } from '../../src/panels/RealGamePanel'
 import { InjuryStrip } from '../../src/panels/InjuryStrip'
 
 const luka: RealInjury = {
@@ -60,4 +61,28 @@ describe('injury strip', () => {
     expect(ready({ injuries: [] })).toContain('none listed')
     expect(ready({ stale: true })).toContain('stale')
   })
+})
+
+// The event keeps each team's players and filing warnings together, even with an empty roster of injuries.
+it('groups event injuries by team in matchup order', () => {
+  const game = {
+    id: luka.gameId, startTime: report.readAt!, timeConfirmed: true, status: 'STATUS_SCHEDULED',
+    away: { abbreviation: 'LAL', name: 'Los Angeles Lakers', record: null },
+    home: { abbreviation: 'NY', name: 'New York Knicks', record: null },
+  }
+  const html = renderToStaticMarkup(
+    <SelectionContext value={{ selection: null, select: () => {} }}>
+      <RealGamePanel game={game} live={{ scores: null, box: null, leaders: null, lost: false }}
+        news={{ kind: 'loading' }} injuries={{ kind: 'ready', report: {
+          ...report, teamNotes: [{ team: 'NY', filed: false, carriedFrom: null, unmatched: 0 }],
+        } }} />
+    </SelectionContext>,
+  )
+  const [, away, home] = html.split('<h3>injuries · ')
+  expect(away).toContain('Los Angeles Lakers')
+  expect(away).toContain(luka.name)
+  expect(away).not.toContain('no nba report yet')
+  expect(home).toContain('New York Knicks')
+  expect(home).toContain('no nba report yet')
+  expect(home).not.toContain(luka.name)
 })

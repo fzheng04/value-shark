@@ -468,6 +468,27 @@ body {
   width: 100%;
 }
 
+.vs .game-injuries {
+  container-type: inline-size;
+}
+
+.vs .game-injury {
+  display: grid;
+  grid-template-columns: 66px 3ch 18ch 20ch 27ch minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+@container (width < 960px) {
+  .vs .game-injury {
+    grid-template-columns: 66px 3ch minmax(0, 1fr);
+    row-gap: 4px;
+  }
+
+  .vs .game-injury > .m {
+    grid-column: 3;
+  }
+}
+
 .vs button.kv {
   min-height: 44px;
 }

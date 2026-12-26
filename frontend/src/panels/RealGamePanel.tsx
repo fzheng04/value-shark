@@ -40,23 +40,33 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
   const listed = injuries.filter((i) => i.gameId === game.id)
   return (
     <>
-      <h3>injuries</h3>
-      {listed.map((i) => (
-        <div key={i.playerId} className="kv">
-          <Headshot playerId={i.playerId} height={48} />
-          <StatusMark status={i.status} /> {i.name} <span className="m">{i.team} · {minutesText(i)}</span>
-          <div className="m">nba report{i.carriedFrom && `, ${dayText(i.carriedFrom)}`}{i.reason && ` · ${i.reason}`}</div>
-          {/* ESPN's note can lag the official status, so it carries its own date. */}
-          {i.note && <div className="m">espn{i.reportedAt && `, ${readAtText(i.reportedAt)}`}: {i.note}</div>}
-        </div>
-      ))}
-      {!listed.length && <div className="kv m">none listed</div>}
-      {teamNotes.filter((t) => t.team === game.away.abbreviation || t.team === game.home.abbreviation).map((t) => (
-        <div key={t.team} className="kv m">
-          {t.team}:{!t.filed && ` no nba report yet${t.carriedFrom ? `, showing ${dayText(t.carriedFrom)}` : ''}`}
-          {t.unmatched > 0 && ` ${t.unmatched} ${t.unmatched === 1 ? 'name' : 'names'} on the report not matched`}
-        </div>
-      ))}
+      {[game.away, game.home].map(({ abbreviation, name }) => {
+        const players = listed.filter((i) => i.team === abbreviation)
+        const note = teamNotes.find((t) => t.team === abbreviation)
+        return (
+          <section className="game-injuries" key={abbreviation} aria-label={`${name} injuries`}>
+            <h3>injuries · {name}</h3>
+            {note && (
+              <div className="kv m">
+                {!note.filed && `no nba report yet${note.carriedFrom ? `, showing ${dayText(note.carriedFrom)}` : ''}`}
+                {note.unmatched > 0 && ` ${note.unmatched} ${note.unmatched === 1 ? 'name' : 'names'} on the report not matched`}
+              </div>
+            )}
+            {players.map((i) => (
+              <div key={i.playerId} className="kv game-injury">
+                <Headshot playerId={i.playerId} height={48} />
+                <StatusMark status={i.status} />
+                <span>{i.name}</span>
+                <span className="m">{minutesText(i)}</span>
+                <div className="m">nba report{i.carriedFrom && `, ${dayText(i.carriedFrom)}`}{i.reason && ` · ${i.reason}`}</div>
+                {/* ESPN's note can lag the official status, so it carries its own date. */}
+                {i.note && <div className="m">espn{i.reportedAt && `, ${readAtText(i.reportedAt)}`}: {i.note}</div>}
+              </div>
+            ))}
+            {!players.length && !note && <div className="kv m">none listed</div>}
+          </section>
+        )
+      })}
       <div className="foot">
         {stale && <><span className="a">stale</span> · </>}
         {nbaReportAt && `nba report ${readAtText(nbaReportAt)} · `}espn notes read {readAtText(readAt)}
