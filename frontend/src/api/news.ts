@@ -6,8 +6,8 @@ export type NewsState =
   | { kind: 'error' }
   | { kind: 'ready'; news: RealNews }
 
-/** Game news from our backend, read once when the page opens. */
-export function useNews(): NewsState {
+/** Game news from our backend. */
+export function useNews(refresh: string): NewsState {
   const [state, setState] = useState<NewsState>({ kind: 'loading' })
   useEffect(() => {
     const abort = new AbortController()
@@ -21,6 +21,6 @@ export function useNews(): NewsState {
         if (!abort.signal.aborted) setState({ kind: 'error' })
       })
     return () => abort.abort()
-  }, [])
+  }, [refresh])
   return state
 }

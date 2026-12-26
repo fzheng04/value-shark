@@ -6,8 +6,8 @@ export type InjuryState =
   | { kind: 'error' }
   | { kind: 'ready'; report: RealInjuries }
 
-/** Injured players playing today, read once when the page opens. */
-export function useTodaysInjuries(): InjuryState {
+/** Injured players playing today. */
+export function useTodaysInjuries(refresh: string): InjuryState {
   const [state, setState] = useState<InjuryState>({ kind: 'loading' })
   useEffect(() => {
     const abort = new AbortController()
@@ -21,6 +21,6 @@ export function useTodaysInjuries(): InjuryState {
         if (!abort.signal.aborted) setState({ kind: 'error' })
       })
     return () => abort.abort()
-  }, [])
+  }, [refresh])
   return state
 }

@@ -1,10 +1,12 @@
 """Read ESPN's NBA news feed and store the items that bear on a game."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 
 from sportsdataverse.nba import espn_nba_news
+
+from .previews import previews
 
 # Video and recaps are left out: the box score covers a finished game.
 FILTERED_KINDS = {"HeadlineNews", "Story"}
@@ -87,7 +89,16 @@ def fetch_news() -> list[Item]:
     # An empty feed is a failed read, not a day without news.
     if not payload.get("articles"):
         raise ValueError("no news articles")
-    return parse_news(payload)
+    items = parse_news(payload)
+    metadata = previews([item.url for item in items])
+    result = []
+    for item in items:
+        tags = metadata.get(item.url, {})
+        result.append(replace(item, headline=tags.get("headline") or item.headline,
+                              summary=tags.get("summary") or item.summary,
+                              url=tags.get("url") or item.url,
+                              image_url=tags.get("image_url") or item.image_url))
+    return result
 
 
 def save_news(connection, items: list[Item], read_at: datetime | None = None) -> None:

@@ -6,8 +6,8 @@ export type PlayersState =
   | { kind: 'error' }
   | { kind: 'ready'; roster: RealPlayers }
 
-/** Every rostered player from our backend, read once when the page opens. */
-export function usePlayers(): PlayersState {
+/** Every rostered player from our backend. */
+export function usePlayers(refresh: string): PlayersState {
   const [state, setState] = useState<PlayersState>({ kind: 'loading' })
   useEffect(() => {
     const abort = new AbortController()
@@ -21,6 +21,6 @@ export function usePlayers(): PlayersState {
         if (!abort.signal.aborted) setState({ kind: 'error' })
       })
     return () => abort.abort()
-  }, [])
+  }, [refresh])
   return state
 }

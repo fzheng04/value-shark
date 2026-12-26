@@ -1,3 +1,4 @@
+import { useDailyRefresh } from './api/useDailyRefresh'
 import { useCallback, useMemo, useState } from 'react'
 import { useTodaysGames } from './api/games'
 import { useTodaysInjuries } from './api/injuries'
@@ -30,10 +31,11 @@ function App() {
   }, [])
   const shared = useMemo(() => ({ selection, select }), [selection, select])
 
-  const today = useTodaysGames()
-  const injuries = useTodaysInjuries()
-  const players = usePlayers()
-  const news = useNews()
+  const refresh = useDailyRefresh()
+  const today = useTodaysGames(refresh)
+  const injuries = useTodaysInjuries(refresh)
+  const players = usePlayers(refresh)
+  const news = useNews(refresh)
   const realGame = selection?.kind === 'realGame' && today.kind === 'ready'
     ? today.slate.games.find((g) => g.id === selection.id) : undefined
   const live = useLive(realGame?.id ?? null)

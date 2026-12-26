@@ -6,8 +6,8 @@ export type SlateState =
   | { kind: 'error' }
   | { kind: 'ready'; slate: RealSlate }
 
-/** Today's games from our backend, read once when the page opens. */
-export function useTodaysGames(): SlateState {
+/** Today's games from our backend. */
+export function useTodaysGames(refresh: string): SlateState {
   const [state, setState] = useState<SlateState>({ kind: 'loading' })
   useEffect(() => {
     const abort = new AbortController()
@@ -21,6 +21,6 @@ export function useTodaysGames(): SlateState {
         if (!abort.signal.aborted) setState({ kind: 'error' })
       })
     return () => abort.abort()
-  }, [])
+  }, [refresh])
   return state
 }
