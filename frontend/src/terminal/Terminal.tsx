@@ -1,15 +1,17 @@
+import type { SlateState } from '../api/games'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { SAMPLE_QUESTION } from '../mock/data'
 import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
+import { runEvent, searchEvents } from './events'
 import { ResizeBar } from './ResizeBar'
 import { StatusMark } from '../injuryStatus'
 
 const DEFAULT_HEIGHT = 250
 const SUGGESTIONS = ['SOLANO', 'HBR INJ', 'MARLOW LOG', 'HBR NEWS', `? ${SAMPLE_QUESTION}`]
 
-export function Terminal() {
+export function Terminal({ today }: { today: SlateState }) {
   const { select } = useSelection()
   const [open, setOpen] = useState(false)
   const [command, setCommand] = useState('')
@@ -60,7 +62,7 @@ export function Terminal() {
       setLog([])
       return
     }
-    const result = run(text)
+    const result = runEvent(text, today) ?? run(text)
     setLog((entries) => [...entries, result.entry])
     if (result.selection) select(result.selection)
   }
@@ -86,7 +88,7 @@ export function Terminal() {
     }
   }
 
-  const matches = search(command)
+  const matches = searchEvents(command, today) ?? search(command)
 
   return (
     <section className="term" aria-label="terminal">

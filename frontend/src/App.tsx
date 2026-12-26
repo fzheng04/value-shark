@@ -60,7 +60,7 @@ function App() {
             </aside>
           </div>
         </main>
-        <Terminal />
+        <Terminal today={today} />
       </div>
     </SelectionContext>
   )
