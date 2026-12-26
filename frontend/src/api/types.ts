@@ -256,3 +256,24 @@ export interface RealPlayers {
   stale: boolean
   players: RealPlayer[]
 }
+
+// Mirrors the backend's NewsDto.
+
+export interface RealStory {
+  id: number
+  headline: string
+  summary: string | null
+  /** The article on ESPN. We do not store its text. */
+  url: string
+  imageUrl: string | null
+  publishedAt: string
+  teams: string[]
+  playerIds: number[]
+}
+
+export interface RealNews {
+  /** When ESPN's feed was last read, or null if never. */
+  readAt: string | null
+  stale: boolean
+  items: RealStory[]
+}

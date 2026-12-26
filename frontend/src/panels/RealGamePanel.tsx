@@ -1,8 +1,10 @@
 import type { InjuryState } from '../api/injuries'
 import type { Live } from '../api/live'
+import type { NewsState } from '../api/news'
 import type { RealGame, RealInjury, RealSide } from '../api/types'
 import { BackBar } from '../components/BackBar'
 import { Headshot } from '../components/Headshot'
+import { RelatedNews } from '../components/NewsRows'
 import { RealTeamLogo } from '../components/RealTeamLogo'
 import { dayText, readAtText, tipOf } from '../gameTime'
 import { StatusMark } from '../injuryStatus'
@@ -63,7 +65,7 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
   )
 }
 
-export function RealGamePanel({ game, injuries, live }: { game: RealGame; injuries: InjuryState; live: Live }) {
+export function RealGamePanel({ game, injuries, live, news }: { game: RealGame; injuries: InjuryState; live: Live; news: NewsState }) {
   // Until this game's first box score arrives, the one held may be another game's.
   const box = live.box?.gameId === game.id ? live.box : null
   const started = box?.box && box.box.state !== 'pre' ? box.box : null
@@ -77,7 +79,9 @@ export function RealGamePanel({ game, injuries, live }: { game: RealGame; injuri
       </div>
       <BoxScore live={box} lost={live.lost} />
       <GameInjuries game={game} state={injuries} />
-      <div className="foot">odds and news: not loaded</div>
+      <RelatedNews state={news}
+        about={(s) => s.teams.includes(game.away.abbreviation) || s.teams.includes(game.home.abbreviation)} />
+      <div className="foot">odds: not loaded</div>
     </section>
   )
 }

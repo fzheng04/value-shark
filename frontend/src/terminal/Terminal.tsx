@@ -1,7 +1,6 @@
 import type { SlateState } from '../api/games'
 import type { PlayersState } from '../api/players'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { SAMPLE_QUESTION } from '../mock/data'
 import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
@@ -11,7 +10,6 @@ import { ResizeBar } from './ResizeBar'
 import { StatusMark } from '../injuryStatus'
 
 const DEFAULT_HEIGHT = 250
-const SUGGESTIONS = ['SOLANO', 'HBR INJ', 'MARLOW LOG', 'HBR NEWS', `? ${SAMPLE_QUESTION}`]
 
 export function Terminal({ today, players }: { today: SlateState; players: PlayersState }) {
   const { select } = useSelection()
@@ -146,11 +144,6 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
                 {entry.answer && <Answer answer={entry.answer} />}
               </div>
             ))}
-            {!log.length && (
-              <div className="chips">
-                {SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => submit(s)}>{s}</button>)}
-              </div>
-            )}
           </div>
           {matches.length > 0 && (
             <div className="hits" aria-label="matches">

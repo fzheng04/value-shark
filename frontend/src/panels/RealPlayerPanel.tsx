@@ -1,8 +1,10 @@
 import type { SlateState } from '../api/games'
+import type { NewsState } from '../api/news'
 import type { PlayersState } from '../api/players'
 import type { RealPlayer } from '../api/types'
 import { BackBar } from '../components/BackBar'
 import { Headshot } from '../components/Headshot'
+import { RelatedNews } from '../components/NewsRows'
 import { dayText, readAtText, tipOf } from '../gameTime'
 import { StatusMark } from '../injuryStatus'
 import { useSelection } from '../selection'
@@ -44,7 +46,7 @@ function Averages({ player, readAt, stale }: { player: RealPlayer; readAt: strin
   )
 }
 
-export function RealPlayerPanel({ id, players, today }: { id: number; players: PlayersState; today: SlateState }) {
+export function RealPlayerPanel({ id, players, today, news }: { id: number; players: PlayersState; today: SlateState; news: NewsState }) {
   const roster = players.kind === 'ready' ? players.roster : null
   const player = roster?.players.find((p) => p.id === id)
   // "Available" on the report is not an injury.
@@ -76,7 +78,8 @@ export function RealPlayerPanel({ id, players, today }: { id: number; players: P
               <span className="m"> nba report, {dayText(player.reportDate)}{player.reason && ` · ${player.reason}`}</span>
             </div>
           )}
-          <div className="foot">game log, splits, odds and news: not loaded</div>
+          <RelatedNews state={news} about={(s) => s.playerIds.includes(player.id)} />
+          <div className="foot">game log, splits and odds: not loaded</div>
         </>
       )}
     </section>

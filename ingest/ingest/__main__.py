@@ -1,7 +1,7 @@
 """python -m ingest [YYYY-MM-DD]: load that US Eastern date's games, today's by default.
 
 Also reloads ESPN's injury list and today's official NBA injury report, which only describe the
-present.
+present. Game news is added from ESPN's feed.
 """
 
 import logging
@@ -13,8 +13,21 @@ import psycopg
 from .averages import save_averages
 from .config import connection_settings
 from .injury import Athlete, fetch_injuries, load_seasons, save_injuries, season_of
+from .news import fetch_news, save_news
 from .official import fetch_report, save_report
 from .schedule import fetch_games, save_games, today_eastern
+
+
+def load_news(connection) -> bool:
+    """False when the news could not be loaded, which must not stop the rest."""
+    try:
+        items = fetch_news()
+        save_news(connection, items)
+    except Exception:
+        logging.exception("news not loaded")
+        return False
+    print(f"stored {len(items)} news items")
+    return True
 
 
 def main(argv: list[str]) -> None:
@@ -30,18 +43,24 @@ def main(argv: list[str]) -> None:
         print(f"stored {len(injuries)} injuries")
         # Already downloaded for the minutes above.
         print(f"stored {save_averages(connection, load_seasons(season).scoring)} season averages")
+        news_loaded = load_news(connection)
         # Last, so that a failure here leaves the schedule and ESPN's list loaded.
         todays_games = games if day == today else fetch_games(today)
-        if not todays_games:
-            return
-        listed = [Athlete(i.athlete_id, i.name, i.team_espn_id) for i in injuries]
-        try:
-            report = fetch_report(today, todays_games, listed, season)
-            save_report(connection, today, report)
-        except Exception:
-            logging.exception("official injury report not loaded")
-            raise SystemExit(1)
-        print(f"stored {len(report.statuses)} official statuses, report of {report.report_at:%H:%M} ET")
+        if todays_games:
+            load_report(connection, today, todays_games, injuries, season)
+    if not news_loaded:
+        raise SystemExit(1)
+
+
+def load_report(connection, today, todays_games, injuries, season) -> None:
+    listed = [Athlete(i.athlete_id, i.name, i.team_espn_id) for i in injuries]
+    try:
+        report = fetch_report(today, todays_games, listed, season)
+        save_report(connection, today, report)
+    except Exception:
+        logging.exception("official injury report not loaded")
+        raise SystemExit(1)
+    print(f"stored {len(report.statuses)} official statuses, report of {report.report_at:%H:%M} ET")
 
 
 if __name__ == "__main__":
