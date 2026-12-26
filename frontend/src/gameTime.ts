@@ -20,6 +20,13 @@ export function tipOf(game: RealGame): string {
 /** A time of day alone, such as "2:04 am et". */
 export const timeText = (iso: string) => `${clockText(new Date(iso))} et`
 
+const seconds = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', second: '2-digit', hourCycle: 'h12',
+})
+
+/** A time of day to the second, such as "8:04:05 pm et". */
+export const clockSecondsText = (iso: string) => `${seconds.format(new Date(iso)).toLowerCase().replace(/\s/g, ' ')} et`
+
 /** When something was read, such as "dec 25 2:04 am et". */
 export function readAtText(iso: string): string {
   const at = new Date(iso)

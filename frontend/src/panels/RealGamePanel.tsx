@@ -1,12 +1,14 @@
 import type { InjuryState } from '../api/injuries'
+import type { Live } from '../api/live'
 import type { RealGame, RealInjury, RealSide } from '../api/types'
 import { BackBar } from '../components/BackBar'
 import { Headshot } from '../components/Headshot'
 import { RealTeamLogo } from '../components/RealTeamLogo'
 import { dayText, readAtText, tipOf } from '../gameTime'
 import { StatusMark } from '../injuryStatus'
+import { BoxScore } from './BoxScore'
 
-function Side({ side }: { side: RealSide }) {
+function Side({ side, score }: { side: RealSide; score?: number }) {
   return (
     <div className="side">
       <RealTeamLogo abbreviation={side.abbreviation} size={64} />
@@ -14,6 +16,7 @@ function Side({ side }: { side: RealSide }) {
         <div className="h">{side.abbreviation}</div>
         <div className="m">{side.name} · {side.record ?? 'no record'}</div>
       </div>
+      {score !== undefined && <span className="h">{score}</span>}
     </div>
   )
 }
@@ -60,17 +63,21 @@ function GameInjuries({ game, state }: { game: RealGame; state: InjuryState }) {
   )
 }
 
-export function RealGamePanel({ game, injuries }: { game: RealGame; injuries: InjuryState }) {
+export function RealGamePanel({ game, injuries, live }: { game: RealGame; injuries: InjuryState; live: Live }) {
+  // Until this game's first box score arrives, the one held may be another game's.
+  const box = live.box?.gameId === game.id ? live.box : null
+  const started = box?.box && box.box.state !== 'pre' ? box.box : null
   return (
     <section className="panel" aria-label="selected game">
-      <BackBar><span className="m">tip {tipOf(game)} et</span></BackBar>
+      <BackBar><span className="m">{started ? started.detail.toLowerCase() : `tip ${tipOf(game)} et`}</span></BackBar>
       <div className="hero">
-        <Side side={game.away} />
+        <Side side={game.away} score={started?.teams[0].score} />
         <span className="m">at</span>
-        <Side side={game.home} />
+        <Side side={game.home} score={started?.teams[1].score} />
       </div>
+      <BoxScore live={box} lost={live.lost} />
       <GameInjuries game={game} state={injuries} />
-      <div className="foot">odds, players and news: not loaded</div>
+      <div className="foot">odds and news: not loaded</div>
     </section>
   )
 }

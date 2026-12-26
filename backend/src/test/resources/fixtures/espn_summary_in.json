@@ -1,0 +1,246 @@
+{
+ "header": {
+  "competitions": [
+   {
+    "status": {
+     "type": {
+      "name": "STATUS_END_PERIOD",
+      "state": "in",
+      "completed": false,
+      "shortDetail": "End of 1st"
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "35",
+      "linescores": [
+       {
+        "displayValue": "35"
+       }
+      ],
+      "team": {
+       "abbreviation": "MIN"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "26",
+      "linescores": [
+       {
+        "displayValue": "26"
+       }
+      ],
+      "team": {
+       "abbreviation": "OKC"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "boxscore": {
+  "players": [
+   {
+    "team": {
+     "abbreviation": "OKC"
+    },
+    "statistics": [
+     {
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "totals": [
+       "",
+       "26",
+       "12-26",
+       "2-6",
+       "0-0",
+       "7",
+       "5",
+       "2",
+       "4",
+       "2",
+       "1",
+       "6",
+       "3",
+       ""
+      ],
+      "athletes": [
+       {
+        "starter": false,
+        "didNotPlay": false,
+        "stats": [
+         "6",
+         "4",
+         "2-3",
+         "0-0",
+         "0-0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "1",
+         "0",
+         "0",
+         "1",
+         "-5"
+        ],
+        "athlete": {
+         "id": "5174983",
+         "displayName": "Aday Mara"
+        }
+       },
+       {
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "7",
+         "0",
+         "0-1",
+         "0-1",
+         "0-0",
+         "3",
+         "0",
+         "0",
+         "1",
+         "0",
+         "0",
+         "3",
+         "1",
+         "-4"
+        ],
+        "athlete": {
+         "id": "4222252",
+         "displayName": "Isaiah Hartenstein"
+        }
+       },
+       {
+        "starter": false,
+        "didNotPlay": true,
+        "stats": [],
+        "athlete": {
+         "id": "4684208",
+         "displayName": "Brooks Barnhizer"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "abbreviation": "MIN"
+    },
+    "statistics": [
+     {
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "totals": [
+       "",
+       "35",
+       "13-21",
+       "6-7",
+       "3-4",
+       "12",
+       "9",
+       "5",
+       "0",
+       "3",
+       "1",
+       "11",
+       "2",
+       ""
+      ],
+      "athletes": [
+       {
+        "starter": false,
+        "didNotPlay": false,
+        "stats": [
+         "6",
+         "2",
+         "0-0",
+         "0-0",
+         "2-2",
+         "2",
+         "1",
+         "0",
+         "0",
+         "0",
+         "0",
+         "2",
+         "0",
+         "+9"
+        ],
+        "athlete": {
+         "id": "3136196",
+         "displayName": "Trey Lyles"
+        }
+       },
+       {
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "10",
+         "11",
+         "5-7",
+         "1-1",
+         "0-0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "-1"
+        ],
+        "athlete": {
+         "id": "4431671",
+         "displayName": "Jaden McDaniels"
+        }
+       },
+       {
+        "starter": false,
+        "didNotPlay": true,
+        "stats": [],
+        "athlete": {
+         "id": "4433247",
+         "displayName": "Jonathan Kuminga"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

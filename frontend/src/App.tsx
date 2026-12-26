@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTodaysGames } from './api/games'
 import { useTodaysInjuries } from './api/injuries'
+import { useLive } from './api/live'
 import { Header } from './components/Header'
 import { GAMES, NEWS, PLAYERS } from './mock/data'
 import { ArticlePanel } from './panels/ArticlePanel'
@@ -30,6 +31,7 @@ function App() {
   const injuries = useTodaysInjuries()
   const realGame = selection?.kind === 'realGame' && today.kind === 'ready'
     ? today.slate.games.find((g) => g.id === selection.id) : undefined
+  const live = useLive(realGame?.id ?? null)
   const story = selection?.kind === 'story' ? NEWS.find((s) => s.id === selection.id) : undefined
   const game = selection?.kind === 'game' ? GAMES.find((g) => g.id === selection.id) : undefined
   const player = selection?.kind === 'player' ? PLAYERS.find((p) => p.ticker === selection.id) : undefined
@@ -43,13 +45,13 @@ function App() {
           <div className="cols">
             <div className="stack">
               {story ? <ArticlePanel story={story} />
-                : realGame ? <RealGamePanel game={realGame} injuries={injuries} />
+                : realGame ? <RealGamePanel game={realGame} injuries={injuries} live={live} />
                 : game ? <GamePanel game={game} />
                 : player ? <PlayerPanel player={player} />
                 : <NewsPanel showAll={showAllNews} onToggle={() => setShowAllNews(!showAllNews)} />}
             </div>
             <aside className="stack">
-              <GamesList state={today} />
+              <GamesList state={today} live={live} />
               <TopPlayers />
             </aside>
           </div>

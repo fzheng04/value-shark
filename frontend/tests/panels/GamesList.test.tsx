@@ -21,7 +21,7 @@ const slate: RealSlate = { date: '2026-12-25', readAt: '2026-12-25T15:00:00Z', s
 const render = (state: SlateState) =>
   renderToStaticMarkup(
     <SelectionContext value={{ selection: null, select: () => {} }}>
-      <GamesList state={state} />
+      <GamesList state={state} live={{ scores: null, box: null, lost: false }} />
     </SelectionContext>,
   )
 

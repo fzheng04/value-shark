@@ -4,7 +4,7 @@ A Bloomberg-terminal-inspired research platform for sports betting, basketball (
 
 It is for research only. It does not take or place bets.
 
-**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come only from the official NBA injury report; a team that has not filed today's shows the last one it filed, marked with its date. Notes and body parts are ESPN's. The strip groups injured players on teams playing today by game, earliest tip first; within a game, out first, then doubtful, questionable and probable, by minutes within each. Every injured player is listed; minutes per game (regular season; last season's average until a player has played this one) only set the order. The `player` table holds every team's roster (team, position, jersey), and the view `player_status` adds each player's status from their team's last filed report; nothing in the app reads rosters yet. The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
+**Status: "today's games" and "injuries today" are real** (ESPN → `ingest/` → PostgreSQL → `GET /api/games` and `GET /api/injuries` → side panel, injury strip and game view). Statuses come only from the official NBA injury report; a team that has not filed today's shows the last one it filed, marked with its date. Notes and body parts are ESPN's. The strip groups injured players on teams playing today by game, earliest tip first; within a game, out first, then doubtful, questionable and probable, by minutes within each. Every injured player is listed; minutes per game (regular season; last season's average until a player has played this one) only set the order. The `player` table holds every team's roster (team, position, jersey), and the view `player_status` adds each player's status from their team's last filed report; nothing in the app reads rosters yet. **Scores and box scores are live** for NBA: the backend's `live` feature polls ESPN every 5 seconds, only while a page is open and box scores only for games on screen, keeps the latest copy in memory (nothing is stored) and pushes it over `GET /api/live` (Server-Sent Events). The rest of the main page still runs on invented sample data (`frontend/src/mock/`). Ingest is run by hand, or on a schedule by cron running `ingest/run.sh` (logs to `ingest/ingest.log`). Redis and Dockerfiles are not used yet. The rest of the layout and commands below are the plan. When you create or change a piece, correct this file in the same change.
 
 Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it differs from this file on technology (it still says SQLite), this file wins.
 
@@ -35,7 +35,7 @@ Product brief: https://claude.ai/artifact/GjYBAEPRxhx3Vw4UQ15o1G. Where it diffe
 | Schema migrations | Flyway | Decided |
 | Server data in UI | TanStack Query | Proposed |
 | Charts | TradingView Lightweight Charts | Proposed |
-| Live updates | Server-Sent Events | Proposed |
+| Live updates | Server-Sent Events | Decided |
 | Tests | JUnit, Testcontainers, Vitest, pytest | Decided |
 | Python to PostgreSQL | psycopg 3 | Decided |
 | Load tests | k6 | Proposed |
@@ -60,16 +60,17 @@ docker-compose.yml   PostgreSQL, Redis, backend, frontend, ingest
 sportsdataverse -> ingest (Python) ---> PostgreSQL <-> backend (Java) <-> Redis
 PropLine --------> backend scheduler -> PostgreSQL        |
 Ollama (local) <------------------------------------------+--> frontend
+ESPN ------------> backend live poller (memory only) --------> frontend (SSE)
 ```
 
 - `sportsdataverse` as we tested it is a Python package, which is why ingestion is separate from the Java backend.
 - The frontend calls only our backend, never an outside API.
-- Page requests read from Redis or PostgreSQL. Only the ingest job and the scheduler call stats and odds sources.
+- Page requests read from Redis or PostgreSQL. Only the ingest job, the scheduler and the live poller call stats and odds sources.
 - Ollama runs on the owner's PC outside Docker. Containers reach it at `host.docker.internal:11434`, set by `OLLAMA_BASE_URL`.
 
 ## Backend
 
-Package by feature (`player`, `team`, `odds`, `injury`, `news`, `chat`), with the same layers in each:
+Package by feature (`player`, `team`, `odds`, `injury`, `news`, `chat`, `live`), with the same layers in each:
 
 - **Controller:** HTTP and validation only. Returns DTOs, never entities.
 - **Service:** business rules and transactions. No SQL or HTTP details.
@@ -102,7 +103,7 @@ Define these once as CSS variables and use no other colours. The exceptions are 
 
 - **Injury status:** a coloured letter with the full word on hover, never the word itself: O `--alert`, D `--doubtful` `#ff9f43`, Q `--questionable` `#f2d14a`, P `--probable` `#5fd38a`. `Day-To-Day` is DTD in `--muted`; any other status keeps the source's word in `--muted`. Use these three colours for injury status only.
 
-- **Type:** IBM Plex Mono only, weights 400, 500 and 600. Data is 13px with `tabular-nums`. Nothing under 12px.
+- **Type:** IBM Plex Mono only, weights 400, 500 and 600, except the injury status marks, which are Arial (else Helvetica or sans-serif) so that O reads as a letter. Data is 13px with `tabular-nums`. Nothing under 12px.
 - **Shape:** square corners, hairline borders, no shadows. 8px between panels, 12px inside them.
 - **Direction:** ▲ and ▼ only say which way a line moved, and stay in ink. Never colour a move green or red as good or bad.
 - **Odds value:** line, over, under, sportsbook, age. Mark "best" only among fresh prices at the same line.

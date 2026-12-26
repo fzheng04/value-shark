@@ -17,6 +17,7 @@
 
   /* type */
   --vs-font: 'IBM Plex Mono', ui-monospace, monospace;
+  --vs-font-status: Arial, Helvetica, sans-serif; /* injury status letters: a round O */
   --vs-weight-regular: 400;
   --vs-weight-medium: 500;
   --vs-weight-semibold: 600;

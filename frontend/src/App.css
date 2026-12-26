@@ -287,6 +287,7 @@ body {
 
 /* Injury status letters. */
 .vs .st-mark {
+  font-family: var(--vs-font-status);
   font-weight: var(--vs-weight-semibold);
   color: var(--vs-muted);
   text-decoration: none;
@@ -371,6 +372,12 @@ body {
 .vs .small th {
   padding-left: 8px;
   padding-right: 8px;
+}
+
+/* Box score: a stronger rule above the bench and the team totals. */
+.vs tr.bench td,
+.vs tr.totals td {
+  border-top: 1px solid var(--vs-muted);
 }
 
 .vs .foot {
@@ -547,7 +554,7 @@ body {
 }
 
 .vs .g {
-  grid-template-columns: 32px minmax(0,1fr) 20px 32px minmax(0,1fr) 64px;
+  grid-template-columns: 32px minmax(0,1fr) 20px 32px minmax(0,1fr) 92px;
 }
 
 .vs .p {

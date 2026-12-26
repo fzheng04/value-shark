@@ -1,0 +1,315 @@
+{
+ "events": [
+  {
+   "id": "401909097",
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "91",
+       "linescores": [
+        {
+         "value": 18.0,
+         "displayValue": "18",
+         "period": 1
+        },
+        {
+         "value": 24.0,
+         "displayValue": "24",
+         "period": 2
+        },
+        {
+         "value": 19.0,
+         "displayValue": "19",
+         "period": 3
+        },
+        {
+         "value": 30.0,
+         "displayValue": "30",
+         "period": 4
+        }
+       ],
+       "team": {
+        "abbreviation": "NY"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "93",
+       "linescores": [
+        {
+         "value": 21.0,
+         "displayValue": "21",
+         "period": 1
+        },
+        {
+         "value": 33.0,
+         "displayValue": "33",
+         "period": 2
+        },
+        {
+         "value": 14.0,
+         "displayValue": "14",
+         "period": 3
+        },
+        {
+         "value": 25.0,
+         "displayValue": "25",
+         "period": 4
+        }
+       ],
+       "team": {
+        "abbreviation": "SA"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909098",
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "131",
+       "linescores": [
+        {
+         "value": 33.0,
+         "displayValue": "33",
+         "period": 1
+        },
+        {
+         "value": 27.0,
+         "displayValue": "27",
+         "period": 2
+        },
+        {
+         "value": 33.0,
+         "displayValue": "33",
+         "period": 3
+        },
+        {
+         "value": 38.0,
+         "displayValue": "38",
+         "period": 4
+        }
+       ],
+       "team": {
+        "abbreviation": "BOS"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "85",
+       "linescores": [
+        {
+         "value": 24.0,
+         "displayValue": "24",
+         "period": 1
+        },
+        {
+         "value": 17.0,
+         "displayValue": "17",
+         "period": 2
+        },
+        {
+         "value": 18.0,
+         "displayValue": "18",
+         "period": 3
+        },
+        {
+         "value": 26.0,
+         "displayValue": "26",
+         "period": 4
+        }
+       ],
+       "team": {
+        "abbreviation": "MIA"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909099",
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "104",
+       "linescores": [
+        {
+         "value": 39.0,
+         "displayValue": "39",
+         "period": 1
+        },
+        {
+         "value": 22.0,
+         "displayValue": "22",
+         "period": 2
+        },
+        {
+         "value": 27.0,
+         "displayValue": "27",
+         "period": 3
+        },
+        {
+         "value": 16.0,
+         "displayValue": "16",
+         "period": 4
+        }
+       ],
+       "team": {
+        "abbreviation": "LAL"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "126",
+       "linescores": [
+        {
+         "value": 26.0,
+         "displayValue": "26",
+         "period": 1
+        },
+        {
+         "value": 37.0,
+         "displayValue": "37",
+         "period": 2
+        },
+        {
+         "value": 32.0,
+         "displayValue": "32",
+         "period": 3
+        },
+        {
+         "value": 31.0,
+         "displayValue": "31",
+         "period": 4
+        }
+       ],
+       "team": {
+        "abbreviation": "PHI"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909100",
+   "status": {
+    "type": {
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "shortDetail": "11:58 - 2nd"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "35",
+       "linescores": [
+        {
+         "value": 35.0,
+         "displayValue": "35",
+         "period": 1
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 2
+        }
+       ],
+       "team": {
+        "abbreviation": "MIN"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "26",
+       "linescores": [
+        {
+         "value": 26.0,
+         "displayValue": "26",
+         "period": 1
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 2
+        }
+       ],
+       "team": {
+        "abbreviation": "OKC"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401909101",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "shortDetail": "12/25 - 10:30 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "abbreviation": "GS"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "abbreviation": "DEN"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

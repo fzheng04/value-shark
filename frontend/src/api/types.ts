@@ -150,3 +150,50 @@ export interface RealInjuries {
   teamNotes: TeamNote[]
   injuries: RealInjury[]
 }
+
+// Mirrors the backend's LiveDto.
+
+export type LiveState = 'pre' | 'in' | 'post'
+
+export interface LiveScore {
+  gameId: number
+  state: LiveState
+  /** The source's clock text, such as "1:11 - 1st". */
+  detail: string
+  awayScore: number
+  homeScore: number
+}
+
+export interface LiveScores {
+  sport: string
+  /** null when the source could not be read at all. */
+  readAt: string | null
+  stale: boolean
+  games: LiveScore[]
+}
+
+export interface PlayerLine {
+  sourceId: number
+  name: string
+  starter: boolean
+  didNotPlay: boolean
+  stats: string[]
+}
+
+export interface TeamBox {
+  abbreviation: string
+  score: number
+  periods: string[]
+  columns: string[]
+  players: PlayerLine[]
+  totals: string[]
+}
+
+export interface LiveBox {
+  gameId: number
+  sport: string
+  readAt: string | null
+  stale: boolean
+  /** The away team comes first. */
+  box: { state: LiveState; detail: string; teams: TeamBox[] } | null
+}
