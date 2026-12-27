@@ -1,0 +1,68 @@
+import type { PlayersState } from '../api/players'
+import type { GameLog } from '../api/types'
+import { readAtText } from '../gameTime'
+import type { Selection } from '../selection'
+import type { Entry, Line } from './commands'
+import { runPlayer, searchPlayers } from './players'
+import { runTeam, teamNames } from './teams'
+
+type Request = { entry: Entry; load?: () => Promise<Line[]> }
+
+export function gameLogCommand(raw: string, current: Selection, players: PlayersState): Request | null {
+  const command = raw.trim()
+  const match = /^(?:(.+?)\s+)?log(?:\s+(.+))?$/i.exec(command)
+  if (!match || command.startsWith('?')) return null
+  const [, name, amount = '5'] = match
+  const count = Number(amount)
+  const say = (text: string, tone: Line['tone'] = 'm'): Request => ({ entry: { command, lines: [{ text, tone }] } })
+  if (!/^\d+$/.test(amount) || count < 1 || count > 2147483647) {
+    return say('use a positive whole number after LOG, e.g. LOG 10', 'a')
+  }
+  let target = current
+  if (name) {
+    const result = runTeam(name, searchPlayers(name, players)) ?? runPlayer(name, players)
+    if (result && !result.selection) return { entry: { ...result.entry, command } }
+    target = result?.selection ?? null
+  }
+  if (!name && target?.kind !== 'realPlayer' && target?.kind !== 'realTeam') {
+    return say('select a player or team first, or type a name before LOG')
+  }
+  if (target?.kind !== 'realTeam' && players.kind !== 'ready') {
+    return players.kind === 'loading' ? say('players are still loading') : say('error · could not load players', 'a')
+  }
+  const team = target?.kind === 'realTeam' ? target.id : null
+  const player = target?.kind === 'realPlayer' && players.kind === 'ready'
+    ? players.roster.players.find((p) => p.id === target.id) : undefined
+  if (!team && !player) return say('no matching player or team', 'a')
+  const label = player ? player.name : teamNames[team!]
+  const query = player ? 'playerId=' + player.id : 'team=' + team
+  return {
+    ...say('loading game log · ' + label),
+    async load() {
+      try {
+        const response = await fetch('/api/log?' + query + '&count=' + count)
+        if (!response.ok) throw new Error()
+        return formatLog(await response.json(), label, Boolean(player), count)
+      } catch {
+        return [{ text: 'error · could not load game log for ' + label, tone: 'a' }]
+      }
+    },
+  }
+}
+
+function formatLog(log: GameLog, label: string, player: boolean, count: number): Line[] {
+  if (!log.readAt) return [{ text: 'game logs are not loaded', tone: 'm' }]
+  const lines: Line[] = [
+    { text: label + ' · regular season · before today · ' + log.games.length + ' of ' + count + ' requested' },
+    { text: (log.stale ? 'stale · ' : '') + 'read ' + readAtText(log.readAt), tone: log.stale ? 'a' : 'm' },
+  ]
+  if (!log.games.length) return [...lines, { text: 'no games found', tone: 'm' }]
+  lines.push({ text: 'date        team    opp   result   ' + (player ? '  min  pts  reb  ast' : ''), tone: 'm' })
+  for (const g of log.games) {
+    const matchup = g.team.padEnd(4) + (g.home ? ' vs ' : ' @  ') + g.opponent.padEnd(4)
+    const score = (g.score > g.opponentScore ? 'W ' : 'L ') + String(g.score).padStart(3) + '-' + String(g.opponentScore).padStart(3)
+    const stats = player ? [g.minutes, g.points, g.rebounds, g.assists].map((v) => String(v ?? '—').padStart(5)).join('') : ''
+    lines.push({ text: g.date + '  ' + matchup + '  ' + score + stats, tone: log.stale ? 'm' : undefined })
+  }
+  return lines
+}

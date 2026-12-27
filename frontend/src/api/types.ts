@@ -277,3 +277,21 @@ export interface RealNews {
   stale: boolean
   items: RealStory[]
 }
+
+// Mirrors GameLogDto. Team results omit individual statistics.
+export interface GameLog {
+  readAt: string | null
+  stale: boolean
+  games: {
+    date: string
+    team: string
+    opponent: string
+    home: boolean
+    score: number
+    opponentScore: number
+    minutes: number | null
+    points: number | null
+    rebounds: number | null
+    assists: number | null
+  }[]
+}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
+import { gameLogCommand } from './gameLog'
 import { runEvent, searchEvents } from './events'
 import { runPlayer, searchPlayers } from './players'
 import { runTeam, searchTeams } from './teams'
@@ -70,6 +71,16 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
     input.current?.focus({ preventScroll: true })
     if (text.trim().toUpperCase() === 'CLEAR') {
       setLog([])
+      return
+    }
+    const request = gameLogCommand(text, selection, players)
+    if (request) {
+      const { entry, load } = request
+      setLog((entries) => [...entries, entry])
+      // Replace only this pending entry, even if another command or CLEAR ran meanwhile.
+      if (load) void load().then((lines) => {
+        setLog((entries) => entries.map((item) => item === entry ? { ...entry, lines } : item))
+      })
       return
     }
     const result = runEvent(text, today) ?? runTeam(text, searchPlayers(text, players)) ?? runPlayer(text, players) ?? run(text)

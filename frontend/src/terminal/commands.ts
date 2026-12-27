@@ -1,6 +1,6 @@
 // Reads one terminal line against the sample data. The real terminal will ask the backend.
 import type { SplitAnswer } from '../api/types'
-import { average, gameOf, isTeam } from '../lookup'
+import { gameOf, isTeam } from '../lookup'
 import { INJURIES, NEWS, NEWS_READ_AT, PLAYERS, SAMPLE_ANSWER, SAMPLE_QUESTION, TEAMS } from '../mock/data'
 import type { Selection } from '../selection'
 
@@ -78,15 +78,6 @@ export function run(raw: string): Result {
       after: i.reason,
     }))
     return { entry: say(...(listed.length ? listed : [`nobody listed for ${team}`]), readAt) }
-  }
-  if (player && verb === 'LOG' && !extra) {
-    const over = player.last10.filter((v) => v > player.line).length
-    return {
-      entry: say(
-        `last 10, newest first   ${player.last10.join('  ')}`,
-        `average ${average(player.last10).toFixed(1)} · ${over} of 10 over ${player.line}`,
-      ),
-    }
   }
   if (player && !verb) {
     return {

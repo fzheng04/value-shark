@@ -79,7 +79,7 @@ export function RealPlayerPanel({ id, players, today, news }: { id: number; play
             </div>
           )}
           <RelatedNews state={news} about={(s) => s.playerIds.includes(player.id)} />
-          <div className="foot">game log, splits and odds: not loaded</div>
+          <div className="foot">LOG for game history · splits and odds: not loaded</div>
         </>
       )}
     </section>

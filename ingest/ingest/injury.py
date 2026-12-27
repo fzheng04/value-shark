@@ -68,6 +68,7 @@ class BoxSeasons:
     minutes: dict[int, Minutes]
     athletes: list[Athlete]  # everyone listed, with the team of their latest game
     scoring: dict[int, Scoring] = field(default_factory=dict)  # games before today
+    boxes: list[pl.DataFrame] = field(default_factory=list, repr=False)
 
 
 def _averages(box: pl.DataFrame, season: int) -> dict[int, Minutes]:
@@ -105,11 +106,13 @@ def load_seasons(season: int) -> BoxSeasons:
     minutes: dict[int, Minutes] = {}
     athletes: dict[int, Athlete] = {}
     scoring: dict[int, Scoring] = {}
+    boxes = []
     for year in (season - 1, season):
         box = load_nba_player_boxscore(seasons=[year])
         if box.is_empty():
             continue
         box = box.filter(pl.col("athlete_id").is_not_null())  # ESPN leaves a few rows without one
+        boxes.append(box)
         minutes |= _averages(box, year)
         scoring |= _scoring(box, year, today_eastern())
         latest = box.sort("game_date").group_by("athlete_id").agg(
@@ -117,7 +120,7 @@ def load_seasons(season: int) -> BoxSeasons:
         for row in latest.to_dicts():
             athlete_id = int(row["athlete_id"])
             athletes[athlete_id] = Athlete(athlete_id, row["athlete_display_name"], int(row["team_id"]))
-    return BoxSeasons(minutes, list(athletes.values()), scoring)
+    return BoxSeasons(minutes, list(athletes.values()), scoring, boxes)
 
 
 def _athlete_id(athlete: dict) -> int | None:

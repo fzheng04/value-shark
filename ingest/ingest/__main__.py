@@ -12,6 +12,7 @@ import psycopg
 
 from .averages import save_averages
 from .config import connection_settings
+from .game_logs import save_logs
 from .injury import Athlete, fetch_injuries, load_seasons, save_injuries, season_of
 from .news import fetch_news, save_news
 from .official import fetch_report, save_report
@@ -43,12 +44,18 @@ def main(argv: list[str]) -> None:
         print(f"stored {len(injuries)} injuries")
         # Already downloaded for the minutes above.
         print(f"stored {save_averages(connection, load_seasons(season).scoring)} season averages")
+        try:
+            print(f"stored {save_logs(connection, load_seasons(season).boxes, today)} player game logs")
+            logs_loaded = True
+        except Exception:
+            logging.exception("game logs not loaded")
+            logs_loaded = False
         news_loaded = load_news(connection)
         # Last, so that a failure here leaves the schedule and ESPN's list loaded.
         todays_games = games if day == today else fetch_games(today)
         if todays_games:
             load_report(connection, today, todays_games, injuries, season)
-    if not news_loaded:
+    if not news_loaded or not logs_loaded:
         raise SystemExit(1)
 
 
