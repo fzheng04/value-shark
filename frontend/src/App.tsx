@@ -46,16 +46,16 @@ function App() {
     || live.scores?.games.some((s) => s.gameId === g.id && s.state === 'post')).map((g) => g.id)
   const story = selection?.kind === 'story' ? NEWS.find((s) => s.id === selection.id) : undefined
   const game = selection?.kind === 'game' ? GAMES.find((g) => g.id === selection.id) : undefined
-  const showingEvent = Boolean(realGame || game)
   const player = selection?.kind === 'player' ? PLAYERS.find((p) => p.ticker === selection.id) : undefined
+  const fullWidth = Boolean(realGame || game || player || selection?.kind === 'realPlayer' || selection?.kind === 'realTeam')
 
   return (
     <SelectionContext value={shared}>
       <div className="vs">
         <Header />
         <main className="stack page">
-          {!showingEvent && <InjuryStrip state={injuries} games={games} finished={finished} />}
-          <div className={showingEvent ? 'stack' : 'cols'}>
+          {!fullWidth && <InjuryStrip state={injuries} games={games} finished={finished} />}
+          <div className={fullWidth ? 'stack' : 'cols'}>
             <div className="stack">
               {story ? <ArticlePanel story={story} />
                 : realGame ? <RealGamePanel game={realGame} injuries={injuries} live={live} news={news} />
@@ -65,7 +65,7 @@ function App() {
                 : selection?.kind === 'realPlayer' ? <RealPlayerPanel id={selection.id} players={players} today={today} news={news} />
                 : <NewsPanel state={news} today={today} showAll={showAllNews} onToggle={() => setShowAllNews(!showAllNews)} />}
             </div>
-            {!showingEvent && (
+            {!fullWidth && (
               <aside className="stack">
                 <GamesList state={today} live={live} />
                 <TopPlayers state={today} live={live} />
