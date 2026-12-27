@@ -10,7 +10,7 @@ import { StatusMark } from '../injuryStatus'
 import { useSelection } from '../selection'
 
 /** Today's game for the player's team, as a way to its page. */
-function TodaysGame({ team, today }: { team: string; today: SlateState }) {
+export function TodaysGame({ team, today }: { team: string; today: SlateState }) {
   const { select } = useSelection()
   if (today.kind === 'loading') return <div className="foot">loading games</div>
   if (today.kind === 'error') return <div className="foot"><span className="a">error</span> · could not load games</div>

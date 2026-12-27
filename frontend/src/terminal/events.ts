@@ -5,10 +5,12 @@ import { tipOf } from '../gameTime'
 import type { Match, Result } from './commands'
 
 /** What people type, where it is not part of ESPN's abbreviation or name. */
-const ALIASES: Record<string, string[]> = {
+export const ALIASES: Record<string, string[]> = {
   CLE: ['cavs'],
   DAL: ['mavs'],
   GS: ['gsw'],
+  LAC: ['la clippers'],
+  LAL: ['la lakers'],
   MIN: ['wolves'],
   NO: ['nop'],
   NY: ['nyk'],

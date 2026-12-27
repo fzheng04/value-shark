@@ -6,6 +6,7 @@ import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
 import { runEvent, searchEvents } from './events'
 import { runPlayer, searchPlayers } from './players'
+import { runTeam, searchTeams } from './teams'
 import { ResizeBar } from './ResizeBar'
 import { StatusMark } from '../injuryStatus'
 
@@ -71,12 +72,12 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
       setLog([])
       return
     }
-    const result = runEvent(text, today) ?? runPlayer(text, players) ?? run(text)
+    const result = runEvent(text, today) ?? runTeam(text, searchPlayers(text, players)) ?? runPlayer(text, players) ?? run(text)
     setLog((entries) => [...entries, result.entry])
     if (result.selection) select(result.selection)
   }
 
-  const named = searchPlayers(command, players)
+  const named = [...searchTeams(command), ...searchPlayers(command, players)].slice(0, 5)
   const matches = searchEvents(command, today) ?? (named.length ? named : search(command))
   // The list can shrink under the arrows when data arrives.
   const on = picked !== null && picked < matches.length ? picked : null

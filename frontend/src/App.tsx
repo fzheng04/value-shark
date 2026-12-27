@@ -15,6 +15,7 @@ import { NewsPanel } from './panels/NewsPanel'
 import { PlayerPanel } from './panels/PlayerPanel'
 import { RealGamePanel } from './panels/RealGamePanel'
 import { RealPlayerPanel } from './panels/RealPlayerPanel'
+import { RealTeamPanel } from './panels/RealTeamPanel'
 import { TopPlayers } from './panels/TopPlayers'
 import { SelectionContext, type Selection } from './selection'
 import { Terminal } from './terminal/Terminal'
@@ -60,6 +61,7 @@ function App() {
                 : realGame ? <RealGamePanel game={realGame} injuries={injuries} live={live} news={news} />
                 : game ? <GamePanel game={game} />
                 : player ? <PlayerPanel player={player} />
+                : selection?.kind === 'realTeam' ? <RealTeamPanel team={selection.id} players={players} today={today} news={news} />
                 : selection?.kind === 'realPlayer' ? <RealPlayerPanel id={selection.id} players={players} today={today} news={news} />
                 : <NewsPanel state={news} today={today} showAll={showAllNews} onToggle={() => setShowAllNews(!showAllNews)} />}
             </div>
