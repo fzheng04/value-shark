@@ -1004,6 +1004,11 @@ body {
   margin-left: auto;
 }
 
+.vs .ln.tabular {
+  white-space: pre;
+  width: max-content;
+}
+
 .vs .entry {
   margin-bottom: 10px;
 }

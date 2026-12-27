@@ -293,5 +293,18 @@ export interface GameLog {
     points: number | null
     rebounds: number | null
     assists: number | null
+    steals: number | null
+    blocks: number | null
+    turnovers: number | null
+    fouls: number | null
+    offensiveRebounds: number | null
+    defensiveRebounds: number | null
+    fieldGoalsMade: number | null
+    fieldGoalsAttempted: number | null
+    threePointFieldGoalsMade: number | null
+    threePointFieldGoalsAttempted: number | null
+    freeThrowsMade: number | null
+    freeThrowsAttempted: number | null
+    plusMinus: number | null
   }[]
 }

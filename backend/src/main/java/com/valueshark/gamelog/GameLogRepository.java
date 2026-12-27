@@ -21,23 +21,37 @@ public class GameLogRepository {
     }
 
     public List<GameLogDto.Game> recent(Long playerId, String team, int count) {
-        String query = playerId == null ? """
-                select g.*, null::numeric as minutes, null::integer as points,
-                       null::integer as rebounds, null::integer as assists
-                from game_log g where g.team = :target
-                """ : """
-                select g.*, p.minutes, p.points, p.rebounds, p.assists
-                from player_log p join game_log g using (game_espn_id, team)
-                where p.player_id = :target
-                """;
-        return jdbc.sql(query + " order by game_date desc, game_espn_id desc limit :count")
+        // A team result has no individual stats. Keep the same typed columns with an empty join.
+        String source = playerId == null
+                ? "from game_log g left join player_log p on false where g.team = :target"
+                : "from game_log g join player_log p using (game_espn_id, team) where p.player_id = :target";
+        return jdbc.sql("""
+                select g.*, p.minutes, p.points, p.rebounds, p.assists, p.steals, p.blocks,
+                       p.turnovers, p.fouls, p.offensive_rebounds, p.defensive_rebounds,
+                       p.field_goals_made, p.field_goals_attempted, p.three_point_field_goals_made,
+                       p.three_point_field_goals_attempted, p.free_throws_made, p.free_throws_attempted,
+                       p.plus_minus
+                """ + source + " order by g.game_date desc, g.game_espn_id desc limit :count")
                 .param("target", playerId == null ? team : playerId)
                 .param("count", count)
                 .query((r, n) -> new GameLogDto.Game(r.getObject("game_date", LocalDate.class),
                         r.getString("team"), r.getString("opponent"), r.getBoolean("home"),
                         r.getInt("score"), r.getInt("opponent_score"), r.getBigDecimal("minutes"),
                         r.getObject("points", Integer.class), r.getObject("rebounds", Integer.class),
-                        r.getObject("assists", Integer.class)))
+                        r.getObject("assists", Integer.class),
+                        r.getObject("steals", Integer.class),
+                        r.getObject("blocks", Integer.class),
+                        r.getObject("turnovers", Integer.class),
+                        r.getObject("fouls", Integer.class),
+                        r.getObject("offensive_rebounds", Integer.class),
+                        r.getObject("defensive_rebounds", Integer.class),
+                        r.getObject("field_goals_made", Integer.class),
+                        r.getObject("field_goals_attempted", Integer.class),
+                        r.getObject("three_point_field_goals_made", Integer.class),
+                        r.getObject("three_point_field_goals_attempted", Integer.class),
+                        r.getObject("free_throws_made", Integer.class),
+                        r.getObject("free_throws_attempted", Integer.class),
+                        r.getObject("plus_minus", Integer.class)))
                 .list();
     }
 }

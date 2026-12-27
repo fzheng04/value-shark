@@ -6,6 +6,7 @@ import type { Selection } from '../selection'
 
 export interface Line {
   text: string
+  tabular?: boolean
   tone?: 'm' | 'a'
   /** An injury status shown as its letter after the text, followed by `after`. */
   status?: string

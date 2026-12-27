@@ -3,6 +3,7 @@ import type { GameLog } from '../api/types'
 import { readAtText } from '../gameTime'
 import type { Selection } from '../selection'
 import type { Entry, Line } from './commands'
+import { defaultStats, statAverages, statRows, supportedStats } from './logStats'
 import { runPlayer, searchPlayers } from './players'
 import { runTeam, teamNames } from './teams'
 
@@ -12,12 +13,20 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
   const command = raw.trim()
   const match = /^(?:(.+?)\s+)?log(?:\s+(.+))?$/i.exec(command)
   if (!match || command.startsWith('?')) return null
-  const [, name, amount = '5'] = match
+  const [, name, args = ''] = match
+  const tokens = args ? args.toUpperCase().split(/\s+/) : []
+  const averagesOnly = tokens.at(-1) === 'AVG'
+  if (averagesOnly) tokens.pop()
+  const amount = /^[+.-]?\d/.test(tokens[0] ?? '') && !supportedStats.includes(tokens[0])
+    ? tokens.shift()! : '5'
+  const stats = [...new Set(tokens)]
   const count = Number(amount)
   const say = (text: string, tone: Line['tone'] = 'm'): Request => ({ entry: { command, lines: [{ text, tone }] } })
   if (!/^\d+$/.test(amount) || count < 1 || count > 2147483647) {
     return say('use a positive whole number after LOG, e.g. LOG 10', 'a')
   }
+  const unknown = stats.find((stat) => !supportedStats.includes(stat))
+  if (unknown) return say('unknown stat ' + unknown + ' · try ' + supportedStats.join(' '), 'a')
   let target = current
   if (name) {
     const result = runTeam(name, searchPlayers(name, players)) ?? runPlayer(name, players)
@@ -34,6 +43,7 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
   const player = target?.kind === 'realPlayer' && players.kind === 'ready'
     ? players.roster.players.find((p) => p.id === target.id) : undefined
   if (!team && !player) return say('no matching player or team', 'a')
+  if (team && (stats.length || averagesOnly)) return say('stat filters and AVG are for player logs only', 'a')
   const label = player ? player.name : teamNames[team!]
   const query = player ? 'playerId=' + player.id : 'team=' + team
   return {
@@ -42,7 +52,7 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
       try {
         const response = await fetch('/api/log?' + query + '&count=' + count)
         if (!response.ok) throw new Error()
-        return formatLog(await response.json(), label, Boolean(player), count)
+        return formatLog(await response.json(), label, player ? (stats.length ? stats : defaultStats) : [], count, averagesOnly)
       } catch {
         return [{ text: 'error · could not load game log for ' + label, tone: 'a' }]
       }
@@ -50,19 +60,27 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
   }
 }
 
-function formatLog(log: GameLog, label: string, player: boolean, count: number): Line[] {
+function formatLog(log: GameLog, label: string, stats: string[], count: number, averagesOnly: boolean): Line[] {
   if (!log.readAt) return [{ text: 'game logs are not loaded', tone: 'm' }]
   const lines: Line[] = [
     { text: label + ' · regular season · before today · ' + log.games.length + ' of ' + count + ' requested' },
     { text: (log.stale ? 'stale · ' : '') + 'read ' + readAtText(log.readAt), tone: log.stale ? 'a' : 'm' },
   ]
   if (!log.games.length) return [...lines, { text: 'no games found', tone: 'm' }]
-  lines.push({ text: 'date        team    opp   result   ' + (player ? '  min  pts  reb  ast' : ''), tone: 'm' })
-  for (const g of log.games) {
+  const tone = log.stale ? 'm' : undefined
+  const average = 'avg · ' + log.games.length + (log.games.length === 1 ? ' game' : ' games')
+  if (averagesOnly) {
+    return [...lines, { text: average + ' · ' + statAverages(log.games, stats), tone }]
+  }
+  const rows = statRows(log.games, stats)
+  lines.push({ tabular: true, text: 'date        team    opp   result   ' + rows[0], tone: 'm' })
+  for (const [i, g] of log.games.entries()) {
     const matchup = g.team.padEnd(4) + (g.home ? ' vs ' : ' @  ') + g.opponent.padEnd(4)
     const score = (g.score > g.opponentScore ? 'W ' : 'L ') + String(g.score).padStart(3) + '-' + String(g.opponentScore).padStart(3)
-    const stats = player ? [g.minutes, g.points, g.rebounds, g.assists].map((v) => String(v ?? '—').padStart(5)).join('') : ''
-    lines.push({ text: g.date + '  ' + matchup + '  ' + score + stats, tone: log.stale ? 'm' : undefined })
+    lines.push({ tabular: true, text: g.date + '  ' + matchup + '  ' + score + rows[i + 1], tone })
+  }
+  if (stats.length) {
+    lines.push({ tabular: true, text: average.padEnd(35) + rows[rows.length - 1], tone })
   }
   return lines
 }

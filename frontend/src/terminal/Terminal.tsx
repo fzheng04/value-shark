@@ -154,7 +154,7 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
               <div key={i} className="entry">
                 <div><span className="s">$</span> {entry.command}</div>
                 {entry.lines.map((line, j) => (
-                  <div key={j} className="ln">
+                  <div key={j} className={line.tabular ? 'ln tabular' : 'ln'}>
                     <span className={line.tone}>{line.text}</span>
                     {line.status && <><StatusMark status={line.status} /><span>{line.after}</span></>}
                   </div>
