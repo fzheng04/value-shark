@@ -31,6 +31,16 @@ const topics = {
       'regular season before today · shows games counted · HELP STATS lists filters',
     ],
   },
+  HIT: {
+    detail: 'player hit rate',
+    lines: [
+      '<player> HIT 10 PTS > 24.5   share of the last 10 appearances above 24.5 points',
+      'HIT PRA >= 30                last 5 on the open player page',
+      'HIT FG% < 50                 below 50% shooting',
+      'use > < >= <= or = · ties miss with > or < · missing values excluded',
+      'regular season before today · one stat from HELP STATS except FG, 3PT and FT',
+    ],
+  },
   STATS: {
     detail: 'player filters',
     lines: [
@@ -69,6 +79,7 @@ const menu = [
   '<player> LOG 10 PTS  points by game',
   '<player> AVG 10 PTS  average points and game count',
   'CLEAR                clear output and keep command history',
+  '<player> HIT 10 PTS > 24.5   hit rate and games counted',
   topicList,
 ]
 

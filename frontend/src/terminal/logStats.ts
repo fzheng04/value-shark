@@ -3,7 +3,7 @@ import type { GameLog } from '../api/types'
 type Game = GameLog['games'][number]
 type Field = { [K in keyof Game]: Game[K] extends number | null ? K : never }[keyof Game]
 type Value = (game: Game) => number | null
-type Column = { game: (g: Game) => string; summary: (games: Game[]) => string }
+type Column = { value?: Value; game: (g: Game) => string; summary: (games: Game[]) => string }
 
 function sum(values: (number | null)[]): number | null {
   let total = 0
@@ -22,6 +22,7 @@ function average(value: Value, signed = false): Column {
     return (signed && n > 0 ? '+' : '') + (avg ? n.toFixed(1) : String(n))
   }
   return {
+    value,
     game: (g) => display(value(g)),
     summary: (games) => {
       const result = sum(games.map(value))
@@ -44,10 +45,14 @@ function ratio(top: Value, bottom: Value, percent = true): Column {
   const calculate = (games: Game[]) => {
     const n = sum(games.map(top))
     const d = sum(games.map(bottom))
-    if (n === null || !d) return '—'
-    return percent ? (100 * n / d).toFixed(1) + '%' : (n / d).toFixed(2)
+    return n === null || !d ? null : (percent ? 100 * n : n) / d
   }
-  return { game: (g) => calculate([g]), summary: calculate }
+  const display = (games: Game[]) => {
+    const value = calculate(games)
+    if (value === null) return '—'
+    return percent ? value.toFixed(1) + '%' : value.toFixed(2)
+  }
+  return { value: (g) => calculate([g]), game: (g) => display([g]), summary: display }
 }
 
 function milestone(required: number): Column {
@@ -104,4 +109,30 @@ export function statRows(games: Game[], stats: string[]): string[] {
     cells.forEach((cell, i) => { rows[i] += '  ' + cell.padStart(width) })
   }
   return rows
+}
+
+export function hitCondition(input: string) {
+  const match = /^(\S+?)\s*(>=|<=|>|<|=)\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))$/.exec(input)
+  if (!match) return null
+  const [, stat, operator, line] = match
+  const value = columns[stat]?.value
+  const threshold = Number(line)
+  if (!value || !Number.isFinite(threshold)) return null
+  const matches = (n: number) => {
+    switch (operator) {
+      case '>': return n > threshold
+      case '<': return n < threshold
+      case '>=': return n >= threshold
+      case '<=': return n <= threshold
+      default: return n === threshold
+    }
+  }
+  return (games: Game[]) => {
+    const values = games.map(value).filter((n) => n != null)
+    const hits = values.filter(matches).length
+    const skipped = games.length - values.length
+    const rate = values.length ? (100 * hits / values.length).toFixed(1) + '%' : '—'
+    return `${stat} ${operator} ${line} · ${rate} · ${hits}/${values.length} games`
+      + (skipped ? ` · ${skipped} missing or undefined` : '')
+  }
 }
