@@ -68,10 +68,6 @@ export function run(raw: string): Result {
       },
     }
   }
-  if (first === 'HELP' && !verb) {
-    // The command list is still to be written.
-    return { entry: say({ text: 'no command list yet.', tone: 'm' }) }
-  }
   if (team && verb === 'INJ' && !extra) {
     const listed = INJURIES.filter((i) => i.team === team).map((i): Line => ({
       text: i.player.padEnd(10),
@@ -112,5 +108,5 @@ export function run(raw: string): Result {
   if (command.startsWith('?') || bare.split(/\s+/).length > 3) {
     return { entry: say({ text: 'this mockup answers one sample question. the real terminal will send yours to the chatbot.', tone: 'm' }) }
   }
-  return { entry: say({ text: `could not read “${command}”. try a player or team, then INJ, LOG or NEWS.`, tone: 'a' }) }
+  return { entry: say({ text: `could not read “${command}”. try HELP for commands.`, tone: 'a' }) }
 }

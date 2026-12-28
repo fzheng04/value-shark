@@ -1,0 +1,86 @@
+import type { Entry, Match } from './commands'
+import { defaultStats, supportedStats } from './logStats'
+
+const topics = {
+  EVENT: {
+    detail: 'games today',
+    lines: [
+      "EVENT                      list today's games",
+      'EVENT DEN                  open the game for one team',
+      'EVENT Nuggets vs Warriors  open a matchup in either order',
+      'use a team code, city or nickname · vs, v, at and @ all work',
+    ],
+  },
+  LOG: {
+    detail: 'game logs',
+    lines: [
+      'BRUNSON LOG                last 5 appearances',
+      'NYK LOG 10                 last 10 team results',
+      'LOG 10                     use the open player or team',
+      'BRUNSON LOG 10 PTS AST     show only points and assists',
+      'BRUNSON LOG 10 PTS AVG     show only the points average and game count',
+      'LOG PRA AVG                last 5 on the open player page',
+      'regular season before today · this season and last · newest first',
+      'use a positive game count · HELP STATS lists player filters',
+    ],
+  },
+  STATS: {
+    detail: 'player filters',
+    lines: [
+      'BRUNSON LOG 10 PTS REB AST · add AVG at the end for averages only',
+      'default     ' + defaultStats.join(' '),
+      'more        ' + supportedStats.filter((s) => !defaultStats.includes(s)).join(' '),
+      'FG 3PT FT   makes/attempts · percentages use combined attempts',
+      'PRA PR PA RA   combinations of points, rebounds and assists',
+      'STOCKS      steals + blocks · DD double-double · TD triple-double',
+      'TS% true shooting · EFG% effective field goal · AST/TO assists per turnover',
+      '—           missing data or undefined ratio',
+    ],
+  },
+  KEYS: {
+    detail: 'shortcuts',
+    lines: [
+      '/          toggle terminal when the input is empty · esc closes',
+      'H          return home outside text fields',
+      'tab        fill the first or highlighted match',
+      '↑          highlight a match · ← → move · ↓ return to input',
+      'enter      run the highlighted match or typed command',
+      '↑ ↓        recall earlier commands when no matches show',
+      'resize     drag the top edge or focus it and press ↑ ↓',
+    ],
+  },
+}
+
+const topicList = Object.keys(topics).map((topic) => 'HELP ' + topic).join('  ·  ')
+
+const menu = [
+  'BRUNSON              open a player by name or partial name',
+  'NYK                  open a team by code, city or nickname',
+  "EVENT                list today's games · EVENT NYK opens one",
+  'BRUNSON LOG          last 5 appearances · NYK LOG 10 for team results',
+  'BRUNSON LOG 10 PTS   points by game · add AVG for the average only',
+  'CLEAR                clear output and keep command history',
+  topicList,
+]
+
+const normalize = (text: string) => text.trim().toUpperCase().replace(/\s+/g, ' ')
+
+export function searchHelp(raw: string): Match[] | null {
+  const q = normalize(raw)
+  if (!/^HELP(?: |$)/.test(q)) return null
+  return Object.entries(topics)
+    .map(([topic, { detail }]) => ({ ticker: 'HELP ' + topic, detail }))
+    .filter(({ ticker }) => ticker.startsWith(q))
+}
+
+export function runHelp(raw: string): Entry | null {
+  const command = raw.trim()
+  const match = /^HELP(?: (.+))?$/.exec(normalize(command))
+  if (!match) return null
+  const topic = match[1]
+  if (topic && !Object.hasOwn(topics, topic)) {
+    return { command, lines: [{ text: 'unknown help topic · ' + topicList, tone: 'a' }] }
+  }
+  const lines = topic ? topics[topic as keyof typeof topics].lines : menu
+  return { command, lines: lines.map((text) => ({ text })) }
+}

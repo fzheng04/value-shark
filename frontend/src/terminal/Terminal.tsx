@@ -5,6 +5,7 @@ import { useSelection } from '../selection'
 import { Answer } from './Answer'
 import { run, search, type Entry } from './commands'
 import { gameLogCommand } from './gameLog'
+import { runHelp, searchHelp } from './help'
 import { runEvent, searchEvents } from './events'
 import { runPlayer, searchPlayers } from './players'
 import { runTeam, searchTeams } from './teams'
@@ -73,6 +74,11 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
       setLog([])
       return
     }
+    const help = runHelp(text)
+    if (help) {
+      setLog((entries) => [...entries, help])
+      return
+    }
     const request = gameLogCommand(text, selection, players)
     if (request) {
       const { entry, load } = request
@@ -89,7 +95,7 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
   }
 
   const named = [...searchTeams(command), ...searchPlayers(command, players)].slice(0, 5)
-  const matches = searchEvents(command, today) ?? (named.length ? named : search(command))
+  const matches = searchHelp(command) ?? searchEvents(command, today) ?? (named.length ? named : search(command))
   // The list can shrink under the arrows when data arrives.
   const on = picked !== null && picked < matches.length ? picked : null
 
@@ -144,7 +150,7 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
       <button ref={handle} type="button" className="handle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="s" aria-hidden="true">$</span>
         <span className="name">terminal</span>
-        <span className="m hint">search an event, a player or a team, or ask a question</span>
+        <span className="m hint">search an event, player or team · type HELP for commands</span>
         <span className="m verb"><span className="key">/</span> {open ? 'closes' : 'opens'}</span>
       </button>
       {open && (
@@ -179,7 +185,7 @@ export function Terminal({ today, players }: { today: SlateState; players: Playe
               ref={input}
               type="text"
               aria-label="terminal command"
-              placeholder="event, game, player, team, or a question"
+              placeholder="player, team, EVENT or HELP"
               value={command}
               onChange={(e) => { setCommand(e.target.value); setRecalled(null); setPicked(null) }}
               onKeyDown={onInputKey}
