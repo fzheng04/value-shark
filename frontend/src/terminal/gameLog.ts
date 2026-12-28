@@ -11,19 +11,21 @@ type Request = { entry: Entry; load?: () => Promise<Line[]> }
 
 export function gameLogCommand(raw: string, current: Selection, players: PlayersState): Request | null {
   const command = raw.trim()
-  const match = /^(?:(.+?)\s+)?log(?:\s+(.+))?$/i.exec(command)
+  const match = /^(?:(.+?)\s+)??(log|avg)(?:\s+(.+))?$/i.exec(command)
   if (!match || command.startsWith('?')) return null
-  const [, name, args = ''] = match
+  const [, name, verb, args = ''] = match
   const tokens = args ? args.toUpperCase().split(/\s+/) : []
-  const averagesOnly = tokens.at(-1) === 'AVG'
-  if (averagesOnly) tokens.pop()
+  const averagesOnly = verb.toUpperCase() === 'AVG'
   const amount = /^[+.-]?\d/.test(tokens[0] ?? '') && !supportedStats.includes(tokens[0])
     ? tokens.shift()! : '5'
   const stats = [...new Set(tokens)]
   const count = Number(amount)
   const say = (text: string, tone: Line['tone'] = 'm'): Request => ({ entry: { command, lines: [{ text, tone }] } })
+  if (!averagesOnly && tokens.at(-1) === 'AVG') {
+    return say('LOG lists games · for averages use <player> AVG 10 PTS or AVG 10 PTS on a player page', 'a')
+  }
   if (!/^\d+$/.test(amount) || count < 1 || count > 2147483647) {
-    return say('use a positive whole number after LOG, e.g. LOG 10', 'a')
+    return say(`use a positive whole number after ${verb.toUpperCase()}, e.g. ${verb.toUpperCase()} 10`, 'a')
   }
   const unknown = stats.find((stat) => !supportedStats.includes(stat))
   if (unknown) return say('unknown stat ' + unknown + ' · try ' + supportedStats.join(' '), 'a')
@@ -34,6 +36,7 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
     target = result?.selection ?? null
   }
   if (!name && target?.kind !== 'realPlayer' && target?.kind !== 'realTeam') {
+    if (averagesOnly) return say('select a player first, or type a name before AVG')
     return say('select a player or team first, or type a name before LOG')
   }
   if (target?.kind !== 'realTeam' && players.kind !== 'ready') {
@@ -43,7 +46,7 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
   const player = target?.kind === 'realPlayer' && players.kind === 'ready'
     ? players.roster.players.find((p) => p.id === target.id) : undefined
   if (!team && !player) return say('no matching player or team', 'a')
-  if (team && (stats.length || averagesOnly)) return say('stat filters and AVG are for player logs only', 'a')
+  if (team && (stats.length || averagesOnly)) return say('stat filters and AVG are for players only', 'a')
   const label = player ? player.name : teamNames[team!]
   const query = player ? 'playerId=' + player.id : 'team=' + team
   return {

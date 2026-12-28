@@ -6,28 +6,36 @@ const topics = {
     detail: 'games today',
     lines: [
       "EVENT                      list today's games",
-      'EVENT DEN                  open the game for one team',
-      'EVENT Nuggets vs Warriors  open a matchup in either order',
+      'EVENT <team>               open the game for one team',
+      'EVENT <team> vs <team>     open a matchup in either order',
       'use a team code, city or nickname · vs, v, at and @ all work',
     ],
   },
   LOG: {
     detail: 'game logs',
     lines: [
-      'BRUNSON LOG                last 5 appearances',
-      'NYK LOG 10                 last 10 team results',
+      '<player> LOG               last 5 appearances',
+      '<team> LOG 10              last 10 team results',
       'LOG 10                     use the open player or team',
-      'BRUNSON LOG 10 PTS AST     show only points and assists',
-      'BRUNSON LOG 10 PTS AVG     show only the points average and game count',
-      'LOG PRA AVG                last 5 on the open player page',
+      '<player> LOG 10 PTS AST    show only points and assists',
       'regular season before today · this season and last · newest first',
       'use a positive game count · HELP STATS lists player filters',
+    ],
+  },
+  AVG: {
+    detail: 'player averages',
+    lines: [
+      '<player> AVG               default stats over the last 5 appearances',
+      '<player> AVG 10 PTS AST    average points and assists over the last 10',
+      'AVG PRA                    last 5 on the open player page',
+      'regular season before today · shows games counted · HELP STATS lists filters',
     ],
   },
   STATS: {
     detail: 'player filters',
     lines: [
-      'BRUNSON LOG 10 PTS REB AST · add AVG at the end for averages only',
+      '<player> LOG 10 PTS REB AST · one row per game',
+      '<player> AVG 10 PTS REB AST · averages and game count',
       'default     ' + defaultStats.join(' '),
       'more        ' + supportedStats.filter((s) => !defaultStats.includes(s)).join(' '),
       'FG 3PT FT   makes/attempts · percentages use combined attempts',
@@ -54,11 +62,12 @@ const topics = {
 const topicList = Object.keys(topics).map((topic) => 'HELP ' + topic).join('  ·  ')
 
 const menu = [
-  'BRUNSON              open a player by name or partial name',
-  'NYK                  open a team by code, city or nickname',
-  "EVENT                list today's games · EVENT NYK opens one",
-  'BRUNSON LOG          last 5 appearances · NYK LOG 10 for team results',
-  'BRUNSON LOG 10 PTS   points by game · add AVG for the average only',
+  '<player>             open a player by name or partial name',
+  '<team>               open a team by code, city or nickname',
+  "EVENT                list today's games · EVENT <team> opens one",
+  '<player> LOG         last 5 appearances · <team> LOG 10 for team results',
+  '<player> LOG 10 PTS  points by game',
+  '<player> AVG 10 PTS  average points and game count',
   'CLEAR                clear output and keep command history',
   topicList,
 ]
