@@ -1,4 +1,4 @@
-# The whole app: `docker compose up -d --build`, then http://localhost:8080.
+# The whole app: `docker compose up -d --build`, then http://localhost:8082.
 # Ports are bound to this machine only.
 
 # What the backend and ingest need to reach the database. Nothing else from .env goes into them.
@@ -56,7 +56,7 @@ services:
     build: ./frontend
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:80"
+      - "127.0.0.1:${APP_PORT:-8082}:80"
     depends_on:
       - backend
 

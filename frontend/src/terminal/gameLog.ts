@@ -5,7 +5,7 @@ import type { Selection } from '../selection'
 import type { Entry, Line } from './commands'
 import { defaultStats, hitCondition, statAverages, statRows, supportedStats } from './logStats'
 import { runPlayer, searchPlayers } from './players'
-import { runTeam, teamNames } from './teams'
+import { runTeam, searchTeams, teamNames } from './teams'
 
 type Request = { entry: Entry; load?: () => Promise<Line[]> }
 
@@ -19,12 +19,26 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
   // Separate the operator before detecting a count so 3PM>2 stays a stat.
   const input = action === 'HIT' ? args.replace(/([<>]=?|=)/, ' $1 ').trim() : args
   const tokens = input ? input.toUpperCase().split(/\s+/) : []
+  const say = (text: string, tone: Line['tone'] = 'm'): Request => ({ entry: { command, lines: [{ text, tone }] } })
+  const last = tokens.at(-1)
+  const venue = last === 'HOME' || last === 'AWAY' ? tokens.pop() : undefined
+  if (tokens.includes('HOME') || tokens.includes('AWAY')) {
+    return say('use HOME or AWAY once at the end of the command', 'a')
+  }
+  const vs = tokens.indexOf('VS')
+  let opponent: string | undefined
+  if (vs !== -1) {
+    const name = tokens.splice(vs).slice(1).join(' ')
+    const matches = searchTeams(name)
+    if (!matches.length) return say('use VS followed by a team code, city or nickname', 'a')
+    if (matches.length > 1) return say('several opponents · use ' + matches.map((m) => m.ticker).join(' or '), 'a')
+    opponent = matches[0].ticker
+  }
   const amount = /^[+.-]?\d/.test(tokens[0] ?? '') && !supportedStats.includes(tokens[0])
     ? tokens.shift()! : '5'
   const hit = action === 'HIT' ? hitCondition(tokens.join(' ')) : null
   const stats = hit ? [] : [...new Set(tokens)]
   const count = Number(amount)
-  const say = (text: string, tone: Line['tone'] = 'm'): Request => ({ entry: { command, lines: [{ text, tone }] } })
   if (action === 'HIT' && !hit) return say('use HIT 10 PTS > 24.5 · one numeric stat · see HELP HIT', 'a')
   if (action === 'LOG' && tokens.at(-1) === 'AVG') {
     return say('LOG lists games · for averages use <player> AVG 10 PTS or AVG 10 PTS on a player page', 'a')
@@ -54,15 +68,26 @@ export function gameLogCommand(raw: string, current: Selection, players: Players
   if (!team && !player) return say('no matching player or team', 'a')
   if (team && hit) return say('HIT is for players only', 'a')
   if (team && (stats.length || averagesOnly)) return say('stat filters and AVG are for players only', 'a')
-  const label = player ? player.name : teamNames[team!]
-  const query = player ? 'playerId=' + player.id : 'team=' + team
+  const label = (player ? player.name : teamNames[team!])
+    + (opponent ? ' · VS ' + opponent : '') + (venue ? ' · ' + venue : '')
+  const query = new URLSearchParams(player ? { playerId: String(player.id) } : { team: team! })
+  query.set('count', String(count))
+  if (opponent) query.set('opponent', opponent)
+  if (venue) query.set('venue', venue)
   return {
     ...say('loading game log · ' + label),
     async load() {
       try {
-        const response = await fetch('/api/log?' + query + '&count=' + count)
+        const response = await fetch('/api/log?' + query)
         if (!response.ok) throw new Error()
-        return formatLog(await response.json(), label, player ? (stats.length ? stats : defaultStats) : [], count, averagesOnly, hit)
+        const log: GameLog = await response.json()
+        if (opponent && log.games.some((game) => game.opponent !== opponent)) {
+          return [{ text: 'error · game log did not apply VS ' + opponent, tone: 'a' }]
+        }
+        if (venue && log.games.some((game) => game.home !== (venue === 'HOME'))) {
+          return [{ text: 'error · game log did not apply ' + venue, tone: 'a' }]
+        }
+        return formatLog(log, label, player ? (stats.length ? stats : defaultStats) : [], count, averagesOnly, hit)
       } catch {
         return [{ text: 'error · could not load game log for ' + label, tone: 'a' }]
       }

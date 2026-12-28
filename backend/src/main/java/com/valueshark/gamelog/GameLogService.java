@@ -18,9 +18,9 @@ public class GameLogService {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public GameLogDto recent(Long playerId, String team, int count) {
+    public GameLogDto recent(Long playerId, String team, int count, Venue venue, String opponent) {
         Instant read = logs.readAt();
         boolean stale = read != null && read.isBefore(clock.instant().minus(Duration.ofHours(12)));
-        return new GameLogDto(read, stale, logs.recent(playerId, team, count));
+        return new GameLogDto(read, stale, logs.recent(playerId, team, count, venue, opponent));
     }
 }

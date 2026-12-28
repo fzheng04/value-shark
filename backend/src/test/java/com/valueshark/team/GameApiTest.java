@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -94,5 +95,46 @@ class GameApiTest {
     @Test
     void rejectsABadDate() throws Exception {
         mvc.perform(get("/api/games").param("date", "today")).andExpect(status().isBadRequest());
+    }
+
+    // Both player and team queries must find older matching games before applying the limit.
+    @Test
+    @Transactional
+    void filtersVenueAndOpponentBeforeCountingGames() throws Exception {
+        long id = jdbc.sql("insert into player (espn_id, name) values (991, 'Test Player') returning id")
+                .query(Long.class).single();
+        jdbc.sql("""
+                insert into game_log values
+                    (901, '2026-12-01', 'NY', 'SA', false, 95, 90),
+                    (902, '2026-12-02', 'NY', 'SA', true, 91, 90),
+                    (903, '2026-12-03', 'NY', 'BOS', false, 93, 90)
+                """).update();
+        jdbc.sql("""
+                insert into player_log (game_espn_id, team, player_id, minutes)
+                select game_espn_id, team, :id, 30 from game_log where game_espn_id in (901, 902, 903)
+                """).param("id", id).update();
+        for (String target : new String[]{"team=NY", "playerId=" + id}) {
+            String url = "/api/log?" + target;
+            mvc.perform(get(url + "&opponent=SA&count=1")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.games.length()").value(1))
+                    .andExpect(jsonPath("$.games[0].score").value(91));
+            mvc.perform(get(url + "&opponent=SA&venue=AWAY&count=1")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.games[0].score").value(95));
+            mvc.perform(get(url + "&venue=HOME&count=1")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.games.length()").value(1))
+                    .andExpect(jsonPath("$.games[0].score").value(91));
+            mvc.perform(get(url + "&venue=AWAY&count=2")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.games.length()").value(2))
+                    .andExpect(jsonPath("$.games[0].score").value(93))
+                    .andExpect(jsonPath("$.games[1].score").value(95));
+            mvc.perform(get(url + "&count=2")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.games[1].score").value(91));
+        }
+    }
+
+    // An unknown opponent must not look like a valid matchup with zero games.
+    @Test
+    void rejectsUnknownOpponent() throws Exception {
+        mvc.perform(get("/api/log?team=NY&opponent=XYZ")).andExpect(status().isBadRequest());
     }
 }

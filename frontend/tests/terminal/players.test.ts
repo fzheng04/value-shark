@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { gameLogCommand } from '../../src/terminal/gameLog'
 import type { PlayersState } from '../../src/api/players'
 import type { RealPlayer } from '../../src/api/types'
 import { runPlayer, searchPlayers } from '../../src/terminal/players'
@@ -60,5 +61,42 @@ describe('player names in the terminal', () => {
       expect(runPlayer(line, players)).toBeNull()
     }
     expect(runPlayer('jokic', { kind: 'loading' })).toBeNull()
+  })
+})
+
+describe('game log venue and opponent filters', () => {
+  // Each command sends the venue separately from stats, thresholds and the requested count.
+  it.each([
+    ['jokic LOG 10 PTS home', 'playerId=1&count=10&venue=HOME'],
+    ['jokic AVG AST AWAY', 'playerId=1&count=5&venue=AWAY'],
+    ['jokic HIT 12 PRA > 30 HOME', 'playerId=1&count=12&venue=HOME'],
+    ['DEN LOG AWAY', 'team=DEN&count=5&venue=AWAY'],
+    ['jokic LOG 5 PTS vs Boston Celtics HOME', 'playerId=1&count=5&opponent=BOS&venue=HOME'],
+    ['jokic AVG AST VS Celtics', 'playerId=1&count=5&opponent=BOS'],
+    ['jokic HIT PRA >= 30 VS NYK AWAY', 'playerId=1&count=5&opponent=NY&venue=AWAY'],
+    ['DEN LOG VS BOS', 'team=DEN&count=5&opponent=BOS'],
+    ['jokic LOG 3', 'playerId=1&count=3'],
+  ])('requests the expected games for %s', async (command, query) => {
+    const fetchLog = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ readAt: null, games: [] }))
+    try {
+      await gameLogCommand(command, null, players)?.load?.()
+      expect(fetchLog).toHaveBeenCalledWith('/api/log?' + query)
+    } finally {
+      fetchLog.mockRestore()
+    }
+  })
+
+  // Missing, unknown or ambiguous opponents must never trigger an unfiltered query.
+  it.each(['VS', 'VS XYZ', 'VS Los Angeles', 'VS BOS VS NY'])('rejects %s', (suffix) => {
+    const request = gameLogCommand('DEN LOG ' + suffix, null, players)
+    expect(request?.load).toBeUndefined()
+    expect(request?.entry.lines[0].tone).toBe('a')
+  })
+
+  // A misplaced or repeated venue must fail before fetching data.
+  it.each(['LOG HOME AWAY', 'AVG HOME PTS', 'HIT PTS > 10 AWAY AWAY'])('rejects %s', (command) => {
+    const request = gameLogCommand(command, null, players)
+    expect(request?.load).toBeUndefined()
+    expect(request?.entry.lines[0].text).toContain('HOME or AWAY')
   })
 })

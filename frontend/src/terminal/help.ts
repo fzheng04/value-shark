@@ -12,10 +12,13 @@ const topics = {
     ],
   },
   LOG: {
-    detail: 'game logs',
+    detail: 'game logs · VS <team> · HOME or AWAY',
     lines: [
       '<player> LOG               last 5 appearances',
       '<team> LOG 10              last 10 team results',
+      '<team> LOG 10 AWAY         last 10 away games',
+      '<team> LOG 5 VS <team>     last 5 games against that opponent',
+      'append HOME or AWAY to player or team logs · count applies after filtering',
       'LOG 10                     use the open player or team',
       '<player> LOG 10 PTS AST    show only points and assists',
       'regular season before today · this season and last · newest first',
@@ -23,18 +26,24 @@ const topics = {
     ],
   },
   AVG: {
-    detail: 'player averages',
+    detail: 'player averages · VS <team> · HOME or AWAY',
     lines: [
       '<player> AVG               default stats over the last 5 appearances',
       '<player> AVG 10 PTS AST    average points and assists over the last 10',
+      '<player> AVG 10 PTS HOME   average points in the last 10 home appearances',
+      'append HOME or AWAY to filter by venue',
+      '<player> AVG 5 PTS VS <team> HOME   home games against that opponent',
       'AVG PRA                    last 5 on the open player page',
       'regular season before today · shows games counted · HELP STATS lists filters',
     ],
   },
   HIT: {
-    detail: 'player hit rate',
+    detail: 'player hit rate · VS <team> · HOME or AWAY',
     lines: [
       '<player> HIT 10 PTS > 24.5   share of the last 10 appearances above 24.5 points',
+      '<player> HIT 10 PTS > 24.5 AWAY   last 10 away appearances',
+      'append HOME or AWAY to filter by venue',
+      '<player> HIT 5 PTS > 24.5 VS <team>   against that opponent',
       'HIT PRA >= 30                last 5 on the open player page',
       'HIT FG% < 50                 below 50% shooting',
       'use > < >= <= or = · ties miss with > or < · missing values excluded',
@@ -80,6 +89,8 @@ const menu = [
   '<player> AVG 10 PTS  average points and game count',
   'CLEAR                clear output and keep command history',
   '<player> HIT 10 PTS > 24.5   hit rate and games counted',
+  'VS <team>            filter LOG, AVG or HIT by opponent · before HOME or AWAY',
+  'HOME or AWAY         add at the end of LOG, AVG or HIT to filter by venue',
   topicList,
 ]
 
